@@ -1,7 +1,8 @@
 "use client";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Upload, Camera, ImageIcon, CheckCircle2, XCircle, RefreshCw, Info, Wand2, Eraser, ArrowRight, Focus, Sun, Circle, Cpu, Loader2 } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Upload, Camera, ImageIcon, CheckCircle2, XCircle, RefreshCw, Info, Wand2, Eraser, ArrowRight, Focus, Sun, Circle, Cpu, Loader2, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, PanelTitle } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/input";
@@ -17,6 +18,12 @@ import { toJpegDataUrl, stripDataUrl } from "@/lib/image";
 import { screeningStore } from "@/lib/store";
 import type { QualityCheckResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+// Live capture coach: loaded only when opened (camera code stays out of the initial bundle).
+const CaptureCoach = dynamic(() => import("./_components/capture-coach"), {
+  ssr: false,
+  loading: () => <div className="mx-auto aspect-square w-full max-w-[420px] animate-pulse rounded-xl bg-surface-3" />,
+});
 
 const STEPS = ["Ben Graham preprocessing", "EfficientNet-B0 grade", "MC-dropout uncertainty", "Grad-CAM++ heatmap", "Biomarker fusion", "SHAP explanations"];
 const CHECKS = [
@@ -47,6 +54,7 @@ function NewScreening() {
   const [patientRef, setPatientRef] = useState("");
   const [running, setRunning] = useState(-1);
   const [drag, setDrag] = useState(false);
+  const [coach, setCoach] = useState(false);
 
   async function accept(f: File) {
     setFile(f);
@@ -121,7 +129,9 @@ function NewScreening() {
               {preview && <Button variant="secondary" size="sm" onClick={retake}><RefreshCw /> Retake</Button>}
             </PanelTitle>
             <CardContent>
-              {!preview ? (
+              {coach && !preview ? (
+                <CaptureCoach onCancel={() => setCoach(false)} onCapture={(f) => { setCoach(false); void accept(f); }} />
+              ) : !preview ? (
                 <div
                   onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
                   onDragLeave={() => setDrag(false)}
@@ -132,8 +142,9 @@ function NewScreening() {
                   <p className="mt-3 text-section text-ink">Drop the ESP32 IR camera capture here</p>
                   <p className="text-caption text-subtle">The quality check runs as soon as the image loads</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <Button variant="secondary" onClick={() => setCoach(true)}><ScanLine /> Live capture with coach</Button>
                     <Button variant="secondary" onClick={() => fileRef.current?.click()}><Upload /> Upload image</Button>
-                    <Button variant="ghost" onClick={() => camRef.current?.click()}><Camera /> Use phone camera</Button>
+                    <Button variant="ghost" onClick={() => camRef.current?.click()}><Camera /> Phone camera app</Button>
                   </div>
                   <input ref={fileRef} type="file" accept="image/*" hidden aria-label="Upload fundus image" onChange={(e) => e.target.files?.[0] && accept(e.target.files[0])} />
                   <input ref={camRef} type="file" accept="image/*" capture="environment" hidden aria-label="Take fundus photo" onChange={(e) => e.target.files?.[0] && accept(e.target.files[0])} />
@@ -184,7 +195,7 @@ function NewScreening() {
       </div>
 
       {/* ---------------- Submit bar: the single primary action ---------------- */}
-      <div className="sticky bottom-16 z-20 mt-5 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay lg:bottom-4">
+      <div className={cn("z-20 mt-5 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay", coach ? "relative" : "sticky bottom-16 lg:bottom-4")}>
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-caption text-muted" aria-live="polite">
             {!gradable ? (
