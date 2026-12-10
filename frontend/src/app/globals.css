@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   RetinaProof tokens, ported from design-kit/03-design-system/tokens.css
+   into the Tailwind v4 theme. Every token becomes a utility:
+   bg-ink, text-teal-700, bg-sev-3-bg, text-lesion-ma, shadow-card, rounded-card…
+   "Clinical calm": deep ink + ophthalmic teal, cool paper, one severity scale.
+   ========================================================================== */
+
+@theme {
+  /* Fonts (variables are set by next/font in layout.tsx) */
+  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-hindi: var(--font-deva), var(--font-inter), sans-serif;
+
+  /* Brand */
+  --color-ink: #0b1f33;
+  --color-ink-2: #17324d;
+  --color-teal-50: #f0fdfa;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e;
+  --color-teal-800: #115e59;
+  --color-retina: #e4572e;
+
+  /* Neutrals */
+  --color-paper: #f7f9fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-muted: #475569;
+  --color-subtle: #64748b;
+
+  /* Dark reading-room viewer */
+  --color-viewer: #05080d;
+  --color-viewer-surface: #0e141c;
+  --color-viewer-line: #1e2935;
+  --color-viewer-text: #e6edf3;
+
+  /* ICDR severity scale: one scale everywhere */
+  --color-sev-0: #16a34a; --color-sev-0-bg: #dcfce7; --color-sev-0-fg: #14532d;
+  --color-sev-1: #65a30d; --color-sev-1-bg: #ecfccb; --color-sev-1-fg: #365314;
+  --color-sev-2: #d97706; --color-sev-2-bg: #fef3c7; --color-sev-2-fg: #78350f;
+  --color-sev-3: #ea580c; --color-sev-3-bg: #ffedd5; --color-sev-3-fg: #7c2d12;
+  --color-sev-4: #dc2626; --color-sev-4-bg: #fee2e2; --color-sev-4-fg: #7f1d1d;
+  --color-sev-ug: #64748b; --color-sev-ug-bg: #f1f5f9; --color-sev-ug-fg: #1e293b;
+  --color-sev-dme: #7c3aed; --color-sev-dme-bg: #ede9fe; --color-sev-dme-fg: #4c1d95;
+
+  /* Lesion overlays: cool hues that read on an orange fundus */
+  --color-lesion-ma: #22d3ee;
+  --color-lesion-he: #a855f7;
+  --color-lesion-ex: #facc15;
+  --color-lesion-se: #f0abfc;
+  --color-lesion-od: #4ade80;
+  --color-lesion-fov: #ffffff;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+  --color-info: #0369a1;
+  --color-ai: #6366f1;
+
+  /* Shape, depth, motion */
+  --radius-sm: 6px;
+  --radius-card: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgb(11 31 51 / 0.06);
+  --shadow-card: 0 1px 3px rgb(11 31 51 / 0.08), 0 4px 12px rgb(11 31 51 / 0.05);
+  --shadow-lg: 0 12px 32px rgb(11 31 51 / 0.12);
+  --ease-clinical: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Animations used by the motion snippets */
+  --animate-scan: scan 2.4s var(--ease-clinical) infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes scan {
+    0% { transform: translateY(-100%); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.9); opacity: 0.9; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body { @apply bg-paper text-ink font-sans text-sm; }
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(20 184 166 / 0.45); border-radius: 6px; }
+  [lang="hi"] { font-family: var(--font-hindi); line-height: 1.6; }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }
+
+@utility bg-retina-glow {
+  background:
+    radial-gradient(60% 60% at 75% 40%, rgb(228 87 46 / 0.28), transparent 60%),
+    radial-gradient(40% 40% at 70% 45%, rgb(250 204 21 / 0.18), transparent 60%),
+    radial-gradient(80% 80% at 20% 10%, rgb(20 184 166 / 0.18), transparent 60%),
+    #0b1f33;
+}
+
+@utility skeleton {
+  background: linear-gradient(90deg, #f1f5f9 0, #e2e8f0 40%, #f1f5f9 80%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  @page { size: A4; margin: 12mm; }
+}
