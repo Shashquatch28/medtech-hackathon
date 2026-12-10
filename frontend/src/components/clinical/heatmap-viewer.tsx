@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { TransformWrapper, TransformComponent, useControls } from "react-zoom-pan-pinch";
@@ -12,6 +12,7 @@ import { ZoomIn, ZoomOut, Maximize, Layers, SplitSquareHorizontal } from "lucide
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { asImageSrc } from "@/lib/clinical";
+import { findPeaks, inContainBox, type PeakResult } from "@/lib/heatmap-peaks";
 import { cn } from "@/lib/utils";
 
 /** The one motion effect allowed in clinical screens: a slow sweep while an image is analysed. */
@@ -61,11 +62,23 @@ function ZoomControls() {
 
 /** Feature 2: Grad-CAM heatmap over the original, with on/off + opacity, zoom/pan and a split compare.
  *  The only dark surface in the app (reading-room viewer). */
-export function HeatmapViewer({ image, heatmap, analysing = false }: { image: string; heatmap: string; analysing?: boolean }) {
+export function HeatmapViewer({ image, heatmap, analysing = false, markPeaks = false }: { image: string; heatmap: string; analysing?: boolean; markPeaks?: boolean }) {
   const [show, setShow] = useState(true);
   const [opacity, setOpacity] = useState(60);
   const [split, setSplit] = useState(false);
+  const [showPeaks, setShowPeaks] = useState(true);
+  const [peakRes, setPeakRes] = useState<PeakResult | null>(null);
   const hm = asImageSrc(heatmap);
+
+  // Attention peaks are found in the browser from the heatmap image (no lesion coordinates in §5).
+  useEffect(() => {
+    if (!markPeaks) return;
+    let live = true;
+    findPeaks(hm).then((r) => live && setPeakRes(r));
+    return () => { live = false; };
+  }, [hm, markPeaks]);
+  const peaks = markPeaks && peakRes ? peakRes.peaks : [];
+  const peaksOn = showPeaks && peaks.length > 0 && !split && !analysing;
 
   const stack = (withHeat: boolean) => (
     <div className="relative aspect-[3/2] w-full bg-viewer">
@@ -75,6 +88,14 @@ export function HeatmapViewer({ image, heatmap, analysing = false }: { image: st
           <FundusImage src={hm} alt="Grad-CAM heatmap overlay" sizes="(max-width: 1024px) 100vw, 720px" className="object-contain" draggable={false} />
         </div>
       )}
+      {withHeat && peaksOn && peakRes && peaks.map((p, i) => {
+        const pos = inContainBox(p, peakRes.aspect);
+        return (
+          <span key={i} aria-hidden className="pointer-events-none absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[11px] font-bold text-ink shadow-[0_0_0_2px_rgb(11_31_51/0.75),0_2px_6px_rgb(0_0_0/0.5)]" style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
+            {i + 1}
+          </span>
+        );
+      })}
     </div>
   );
 
@@ -92,10 +113,14 @@ export function HeatmapViewer({ image, heatmap, analysing = false }: { image: st
           </TransformWrapper>
         )}
         {analysing && <ScanSweep />}
-        <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-black/60 px-2 py-1 text-caption">
-          <span className="h-1.5 w-14 rounded-full" style={{ background: "linear-gradient(90deg,#0080ff,#00ffc0,#ffe000,#ff3000)" }} aria-hidden />
-          <span>Low → high model attention</span>
+        <div className="pointer-events-none absolute bottom-3 left-3 space-y-1 rounded-lg bg-black/60 px-2 py-1 text-caption">
+          <div className="flex items-center gap-2">
+            <span className="h-1.5 w-14 rounded-full" style={{ background: "linear-gradient(90deg,#0080ff,#00ffc0,#ffe000,#ff3000)" }} aria-hidden />
+            <span>Low → high model attention</span>
+          </div>
+          {peaksOn && <div className="flex items-center gap-1.5"><span className="grid size-4 place-items-center rounded-full bg-white text-[9px] font-bold text-ink" aria-hidden>1</span> Strongest attention peaks, not lesion labels</div>}
         </div>
+        {peaks.length > 0 && <span className="sr-only">{peaks.length} attention peaks marked on the image, strongest first.</span>}
       </div>
       <figcaption className="no-print flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-viewer-line bg-viewer-surface px-4 py-2.5 text-caption">
         <label className="flex items-center gap-2 font-medium">
@@ -107,6 +132,12 @@ export function HeatmapViewer({ image, heatmap, analysing = false }: { image: st
           <Slider value={[opacity]} min={0} max={100} step={5} onValueChange={([v]) => setOpacity(v)} disabled={!show && !split} className="max-w-56" aria-label="Heatmap opacity" />
           <span className="w-9 text-right">{opacity}%</span>
         </div>
+        {peaks.length > 0 && (
+          <label className="flex items-center gap-2 font-medium">
+            Peaks
+            <Switch checked={showPeaks} onCheckedChange={setShowPeaks} disabled={split} aria-label="Show numbered attention peaks" />
+          </label>
+        )}
         <button type="button" onClick={() => setSplit((s) => !s)} aria-pressed={split}
           className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-medium ring-1 ring-viewer-line transition-colors hover:bg-viewer-line focus-visible:outline-teal-300", split && "bg-teal-800 ring-teal-700 hover:bg-teal-700")}>
           <SplitSquareHorizontal className="size-4" aria-hidden /> {split ? "Exit compare" : "Compare original"}

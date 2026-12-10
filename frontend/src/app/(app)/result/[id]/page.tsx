@@ -35,7 +35,7 @@ export default function ResultPage() {
 
       <div className="grid gap-5 xl:grid-cols-12 [&>*]:min-w-0">
         <div className="space-y-5 xl:col-span-7">
-          <HeatmapViewer image={rec.image_url} heatmap={r.heatmap} />
+          <HeatmapViewer image={rec.image_url} heatmap={r.heatmap} markPeaks={r.explanations.lesions.length > 0} />
           <div className="grid gap-5 md:grid-cols-2">
             <Card>
               <PanelTitle icon={ListChecks} title="Why: top factors" desc="SHAP on the biomarker model, ranked" />

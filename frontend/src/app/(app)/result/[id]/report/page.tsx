@@ -5,6 +5,7 @@ import { Copy, Printer, Check, Languages, TriangleAlert, Info, FileText, Mail, R
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, PanelTitle } from "@/components/ui/card";
 import { Segmented } from "@/components/ui/segmented";
+import { Switch } from "@/components/ui/switch";
 import { LoadingLabel, SkeletonText } from "@/components/ui/feedback";
 import { toast } from "@/components/ui/toast";
 import { Logo } from "@/components/brand/logo";
@@ -113,7 +114,7 @@ export default function ReportPage() {
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-2 print:grid-cols-1">
-          <Doc icon={FileText} title="Patient summary" desc="Plain language, for the patient and family" text={rep?.patient_summary} lang={lang} large />
+          <Doc icon={FileText} title="Patient summary" desc="Plain language, for the patient and family" text={rep?.patient_summary} lang={lang} large largePrintOption />
           <Doc icon={Mail} title="Referral letter" desc="For the receiving ophthalmologist" text={rep?.referral_letter} lang={lang} />
         </div>
       )}
@@ -131,8 +132,10 @@ function Fact({ k, children, wide }: { k: string; children: React.ReactNode; wid
   );
 }
 
-function Doc({ icon, title, desc, text, lang, large }: { icon: React.ElementType; title: string; desc: string; text?: string; lang: ReportLanguage; large?: boolean }) {
+function Doc({ icon, title, desc, text, lang, large, largePrintOption }: { icon: React.ElementType; title: string; desc: string; text?: string; lang: ReportLanguage; large?: boolean; largePrintOption?: boolean }) {
   const [copied, setCopied] = useState(false);
+  // Patients screened for retinopathy often see poorly: large print on screen and on paper.
+  const [bigPrint, setBigPrint] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(text!);
     setCopied(true);
@@ -142,6 +145,11 @@ function Doc({ icon, title, desc, text, lang, large }: { icon: React.ElementType
   return (
     <Card className="print-plain break-avoid flex flex-col">
       <PanelTitle icon={icon} title={title} desc={desc}>
+        {largePrintOption && (
+          <label className="no-print flex items-center gap-2 text-label font-medium text-muted">
+            Large print <Switch checked={bigPrint} onCheckedChange={setBigPrint} aria-label="Large print patient summary" />
+          </label>
+        )}
         <Button className="no-print" variant="secondary" size="sm" disabled={!text} onClick={copy} aria-label={`Copy ${title.toLowerCase()}`}>
           {copied ? <Check /> : <Copy />} {copied ? "Copied" : "Copy"}
         </Button>
@@ -153,7 +161,7 @@ function Doc({ icon, title, desc, text, lang, large }: { icon: React.ElementType
             <SkeletonText lines={large ? 4 : 7} />
           </div>
         ) : (
-          <div lang={lang} className={cn("whitespace-pre-wrap rounded-lg bg-paper p-4 leading-relaxed text-ink print:bg-white print:p-0", large ? "text-[16px] print:text-[12pt]" : "text-[13.5px] print:text-[10.5pt]")}>{text}</div>
+          <div lang={lang} className={cn("whitespace-pre-wrap rounded-lg bg-paper p-4 leading-relaxed text-ink print:bg-white print:p-0", bigPrint ? "text-[24px] font-medium leading-[1.7] print:text-[18pt]" : large ? "text-[16px] print:text-[12pt]" : "text-[13.5px] print:text-[10.5pt]")}>{text}</div>
         )}
       </CardContent>
     </Card>

@@ -139,7 +139,7 @@ function ReviewDetail({ rec, onSaved }: { rec: ScreeningRecord; onSaved: () => v
         <Button asChild variant="secondary" size="sm"><Link href={`/result/${rec.id}`}>Full result <ArrowRight /></Link></Button>
       </PanelTitle>
       <CardContent className="space-y-5">
-        <HeatmapViewer image={rec.image_url} heatmap={r.heatmap} />
+        <HeatmapViewer image={rec.image_url} heatmap={r.heatmap} markPeaks={r.explanations.lesions.length > 0} />
 
         <div className="rounded-xl border border-defer-border/50 bg-defer-tint p-3.5 text-body text-defer-fg">
           <p className="font-semibold">{DEFER_REASON[r.uncertainty.reason] ?? r.uncertainty.reason}</p>

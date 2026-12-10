@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { PageHeader } from "@/components/shell/page-header";
 import { BandBadge, DeferBadge, OutcomeLabel, SeverityBadge } from "@/components/clinical/severity";
 import { FundusThumb } from "@/components/clinical/heatmap-viewer";
+import { CaseMix } from "@/components/clinical/case-mix";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useScreenings, screeningStore } from "@/lib/store";
 import { isImageOnly, isPendingReview, isReferable, outcomeOf, statsOf } from "@/lib/selectors";
@@ -55,6 +56,8 @@ export default function Dashboard() {
         <Kpi loading={!hydrated} icon={SignalHigh} label="High fused risk" value={stats.high} caption="Image + biomarkers" />
         <Kpi loading={!hydrated} icon={ImageOff} label="Image-only" value={stats.imageOnly} caption="No biomarkers entered" />
       </section>
+
+      <CaseMix stats={stats} loading={!hydrated} />
 
       <Card>
         <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">

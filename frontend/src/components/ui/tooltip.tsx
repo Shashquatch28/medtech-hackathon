@@ -12,16 +12,17 @@ const SIDE = {
  * Lightweight CSS tooltip: shows on hover and keyboard focus, wired with aria-describedby.
  * No positioning engine, so it costs nothing on page load.
  */
-export function Tooltip({ content, children, side = "bottom", className }: { content: React.ReactNode; children: React.ReactElement<{ "aria-describedby"?: string }>; side?: keyof typeof SIDE; className?: string }) {
+export function Tooltip({ content, children, side = "bottom", className, wrapperClassName, wrapperStyle }: { content: React.ReactNode; children: React.ReactElement<{ "aria-describedby"?: string }>; side?: keyof typeof SIDE; className?: string; wrapperClassName?: string; wrapperStyle?: React.CSSProperties }) {
   const id = React.useId();
   return (
-    <span className="group/tip relative inline-flex">
+    <span className={cn("group/tip relative inline-flex", wrapperClassName)} style={wrapperStyle}>
       {React.cloneElement(children, { "aria-describedby": id })}
       <span
         role="tooltip"
         id={id}
         className={cn(
-          "pointer-events-none invisible absolute z-[60] w-max max-w-64 rounded-lg border border-line bg-white px-2.5 py-1.5 text-caption text-ink opacity-0 shadow-overlay transition-opacity duration-150 group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-hover/tip:visible group-hover/tip:opacity-100",
+          // display:none (not visibility:hidden) so a hidden bubble never widens the page on phones.
+          "pointer-events-none absolute z-[60] hidden w-max max-w-64 animate-fade-in rounded-lg border border-line bg-white px-2.5 py-1.5 text-caption text-ink shadow-overlay group-focus-within/tip:block group-hover/tip:block",
           SIDE[side],
           className,
         )}

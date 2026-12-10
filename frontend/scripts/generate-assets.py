@@ -134,6 +134,66 @@ def icons() -> None:
     print("icons")
 
 
+# ---------------------------------------------------------------- link preview + home-screen icons
+FONT_DIRS = ["/usr/share/fonts/opentype/inter", "/usr/share/fonts/truetype/noto", "/usr/share/fonts/truetype/dejavu"]
+
+
+def font(weight: str, size: int):
+    from PIL import ImageFont
+    names = {"semibold": ["Inter-SemiBold.otf", "NotoSans-SemiBold.ttf", "DejaVuSans-Bold.ttf"],
+             "regular": ["Inter-Regular.otf", "NotoSans-Regular.ttf", "DejaVuSans.ttf"]}[weight]
+    for d in FONT_DIRS:
+        for n in names:
+            f = Path(d) / n
+            if f.exists():
+                return ImageFont.truetype(str(f), size)
+    return ImageFont.load_default()
+
+
+def og_image() -> None:
+    """1200x630 link preview (WhatsApp, Slack, X). Light, matches the app."""
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W - 1, H - 1), outline=(226, 232, 240), width=2)
+    # retina + heatmap, right side
+    disc = Image.open(ROUND / "npdr.webp").convert("RGBA").resize((440, 440), Image.LANCZOS)
+    heat = Image.open(ROUND / "npdr-heatmap.webp").convert("RGBA").resize((440, 440), Image.LANCZOS)
+    disc = Image.alpha_composite(disc, Image.blend(Image.new("RGBA", heat.size, (0, 0, 0, 0)), heat, 0.85))
+    ring = Image.new("RGBA", (472, 472), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse((0, 0, 471, 471), fill=(226, 232, 240, 255))
+    im.paste(ring, (W - 472 - 72, (H - 472) // 2), ring)
+    im.paste(disc, (W - 456 - 72, (H - 440) // 2), disc)
+    # wordmark
+    mark = logo_mark(64)
+    im.paste(mark, (72, 72), mark)
+    d.text((150, 80), "RetinaProof", font=font("semibold", 38), fill=INK)
+    # headline
+    d.text((72, 200), "See diabetic eye", font=font("semibold", 62), fill=INK)
+    d.text((72, 272), "disease early.", font=font("semibold", 62), fill=INK)
+    d.text((72, 344), "Know when the AI", font=font("semibold", 62), fill=(15, 118, 110))
+    d.text((72, 416), "isn't sure.", font=font("semibold", 62), fill=(15, 118, 110))
+    d.text((72, 524), "Point-of-care DR screening with a safety net", font=font("regular", 26), fill=(71, 85, 105))
+    im.save(APP / "opengraph-image.jpg", quality=88, optimize=True, progressive=True)
+    (APP / "opengraph-image.alt.txt").write_text("RetinaProof: diabetic retinopathy screening that knows when not to guess. Fundus photograph with a Grad-CAM heatmap.")
+    print("og image")
+
+
+def pwa_icons() -> None:
+    out = PUB / "icons"
+    out.mkdir(parents=True, exist_ok=True)
+    for size in (192, 512):
+        logo_mark(size).save(out / f"icon-{size}.png")
+    # maskable: full-bleed ink with the mark inside the 80% safe zone
+    m = Image.new("RGBA", (512, 512), (*INK, 255))
+    inner = logo_mark(320)
+    m.alpha_composite(inner, (96, 96))
+    m.save(out / "maskable-512.png")
+    print("pwa icons")
+
+
 if __name__ == "__main__":
     round_cases()
     icons()
+    og_image()
+    pwa_icons()
