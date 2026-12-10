@@ -5,12 +5,18 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "assets": "python3 scripts/generate-assets.py",
+    "qa:sweep": "node scripts/qa/sweep.mjs",
+    "qa:interactions": "node scripts/qa/interactions.mjs",
+    "qa:e2e": "node scripts/qa/e2e.mjs",
+    "tavus:create-dr-raj": "node --env-file-if-exists=.env.local scripts/tavus/create-dr-raj.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "framer-motion": "^15.0.2",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "radix-ui": "^1.8.4",
@@ -18,7 +24,6 @@
     "react-compare-slider": "^4.0.0",
     "react-dom": "19.3.1",
     "react-zoom-pan-pinch": "^4.4.0",
-    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
@@ -26,6 +31,10 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

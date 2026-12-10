@@ -1,21 +1,34 @@
-"use client";
 import * as React from "react";
-import { Tooltip as T } from "radix-ui";
 import { cn } from "@/lib/utils";
 
-export const TooltipProvider = T.Provider;
+const SIDE = {
+  top: "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
+  bottom: "top-full right-0 mt-1.5",
+  left: "right-full top-1/2 mr-1.5 -translate-y-1/2",
+  right: "left-full top-1/2 ml-1.5 -translate-y-1/2",
+} as const;
 
-/** Small dark tooltip. Wrap the app once in <TooltipProvider delayDuration={200}>. */
-export function Tooltip({ content, children, side = "top", className }: { content: React.ReactNode; children: React.ReactNode; side?: "top" | "right" | "bottom" | "left"; className?: string }) {
+/**
+ * Lightweight CSS tooltip: shows on hover and keyboard focus, wired with aria-describedby.
+ * No positioning engine, so it costs nothing on page load.
+ */
+export function Tooltip({ content, children, side = "bottom", className, wrapperClassName, wrapperStyle }: { content: React.ReactNode; children: React.ReactElement<{ "aria-describedby"?: string }>; side?: keyof typeof SIDE; className?: string; wrapperClassName?: string; wrapperStyle?: React.CSSProperties }) {
+  const id = React.useId();
   return (
-    <T.Root>
-      <T.Trigger asChild>{children}</T.Trigger>
-      <T.Portal>
-        <T.Content side={side} sideOffset={6} className={cn("z-[60] max-w-64 rounded-md bg-ink px-2.5 py-1.5 text-xs font-medium text-white shadow-lg data-[state=delayed-open]:animate-[fade-in_120ms_ease-out]", className)}>
-          {content}
-          <T.Arrow className="fill-ink" />
-        </T.Content>
-      </T.Portal>
-    </T.Root>
+    <span className={cn("group/tip relative inline-flex", wrapperClassName)} style={wrapperStyle}>
+      {React.cloneElement(children, { "aria-describedby": id })}
+      <span
+        role="tooltip"
+        id={id}
+        className={cn(
+          // display:none (not visibility:hidden) so a hidden bubble never widens the page on phones.
+          "pointer-events-none absolute z-[60] hidden w-max max-w-64 animate-fade-in rounded-lg border border-line bg-white px-2.5 py-1.5 text-caption text-ink shadow-overlay group-focus-within/tip:block group-hover/tip:block",
+          SIDE[side],
+          className,
+        )}
+      >
+        {content}
+      </span>
+    </span>
   );
 }

@@ -1,131 +1,126 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { ArrowUpRight, ChevronRight, Command, Plus, ScanEye, Search, Activity, ShieldAlert, Hourglass } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { LiveDot } from "@/components/ui/badge";
 import { Toaster } from "@/components/ui/toast";
-import { CommandMenu } from "@/components/shell/command-menu";
 import { ApiStatusPill } from "@/components/shell/api-status";
 import { APP_NAV } from "@/config/nav";
 import { site } from "@/config/site";
 import { useHotkey } from "@/hooks/use-hotkey";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useScreenings } from "@/lib/store";
-import { statsOf } from "@/lib/selectors";
-import { api } from "@/lib/api";
+import { isPendingReview } from "@/lib/selectors";
 import { cn } from "@/lib/utils";
+
+/* The command menu (and its dialog) is not needed for first paint: fetch it when the
+   browser is idle, or immediately on first use. */
+const loadCommandMenu = () => import("@/components/shell/command-menu");
+const CommandMenu = dynamic(() => loadCommandMenu().then((m) => m.CommandMenu), { ssr: false });
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const all = useScreenings();
-  const stats = React.useMemo(() => statsOf(all), [all]);
+  const hydrated = useHydrated();
+  const pending = hydrated ? all.filter(isPendingReview).length : 0;
   const [cmd, setCmd] = React.useState(false);
+  const [cmdMounted, setCmdMounted] = React.useState(false);
+  const openCmd = React.useCallback(() => { setCmdMounted(true); setCmd(true); }, []);
 
-  useHotkey(["mod+k", "/"], (e) => { e.preventDefault(); setCmd((o) => !o); });
-  // "g" then a nav key (d / n / r), like GitHub / Linear.
-  const gPressed = React.useRef(0);
-  useHotkey("g", () => { gPressed.current = Date.now(); });
+  React.useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const h = idle(() => { void loadCommandMenu(); }, { timeout: 5000 });
+    return () => cancel(h);
+  }, []);
+
+  useHotkey(["mod+k", "/"], (e) => { e.preventDefault(); setCmdMounted(true); setCmd((o) => !o); });
+  // "g" then d / n / r jumps between sections.
+  const gAt = React.useRef(0);
+  useHotkey("g", () => { gAt.current = Date.now(); });
   useHotkey(APP_NAV.map((n) => n.key), (e) => {
-    if (Date.now() - gPressed.current > 900) return;
+    if (Date.now() - gAt.current > 900) return;
     const item = APP_NAV.find((n) => n.key === e.key.toLowerCase());
     if (item) { e.preventDefault(); router.push(item.href); }
   });
 
   return (
-    <div className="min-h-dvh lg:pl-[256px]">
-      <Sidebar path={path} pending={stats.pending} stats={stats} onSearch={() => setCmd(true)} />
+    <div className="min-h-dvh lg:pl-[232px] print:pl-0">
+      <a href="#main" className="sr-only z-[80] rounded-lg bg-white px-3 py-2 text-label shadow-overlay focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+      <Sidebar path={path} pending={pending} onSearch={openCmd} />
       <div className="flex min-h-dvh flex-col">
-        <Topbar path={path} onSearch={() => setCmd(true)} />
-        <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-10 lg:pb-14 lg:pt-8">{children}</main>
-        <footer className="no-print hidden border-t border-line/70 px-10 py-4 text-xs text-subtle lg:flex lg:items-center lg:justify-between">
+        <Topbar path={path} onSearch={openCmd} />
+        <main id="main" className="print-reset mx-auto w-full max-w-[1240px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">{children}</main>
+        <footer className="no-print hidden border-t border-line px-8 py-3.5 text-caption text-subtle lg:flex lg:items-center lg:justify-between">
           <span>Screening aid, not a diagnosis. Every result needs clinical confirmation.</span>
-          <span className="flex items-center gap-3">
-            <span>Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search · <Kbd>g</Kbd> then <Kbd>n</Kbd> for a new screening</span>
-          </span>
+          <span className="flex items-center gap-1.5"><Kbd>⌘</Kbd><Kbd>K</Kbd> search · <Kbd>g</Kbd><Kbd>n</Kbd> new screening</span>
         </footer>
       </div>
-      <MobileTabBar path={path} pending={stats.pending} onSearch={() => setCmd(true)} />
-      <CommandMenu open={cmd} onOpenChange={setCmd} />
+      <MobileTabBar path={path} pending={pending} />
+      {cmdMounted && <CommandMenu open={cmd} onOpenChange={setCmd} />}
       <Toaster />
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ sidebar */
-function Sidebar({ path, pending, stats, onSearch }: { path: string; pending: number; stats: ReturnType<typeof statsOf>; onSearch: () => void }) {
+function Sidebar({ path, pending, onSearch }: { path: string; pending: number; onSearch: () => void }) {
   return (
-    <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[256px] flex-col overflow-hidden bg-ink-950 text-white lg:flex">
-      {/* atmosphere */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 -top-24 size-72 rounded-full bg-teal-500/20 blur-3xl" />
-        <div className="absolute -right-28 top-40 size-56 rounded-full bg-retina/15 blur-3xl" />
-        <div className="bg-noise absolute inset-0 opacity-[0.18] mix-blend-overlay" />
+    <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-white lg:flex" aria-label="Sidebar">
+      <div className="flex h-14 items-center px-4">
+        <Link href="/" aria-label="RetinaProof dashboard" className="rounded-lg"><Logo /></Link>
       </div>
 
-      <div className="relative flex h-16 items-center px-5">
-        <Link href="/dashboard" aria-label="RetinaProof dashboard"><Logo dark /></Link>
-        <span className="ml-auto rounded-md bg-white/8 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 ring-1 ring-inset ring-white/10">Clinic</span>
-      </div>
-
-      <div className="relative px-3">
-        <button onClick={onSearch} className="group flex h-10 w-full items-center gap-2.5 rounded-lg bg-white/6 px-3 text-left text-[13px] text-white/55 ring-1 ring-inset ring-white/10 transition hover:bg-white/10 hover:text-white/80">
-          <Search className="size-4" />
-          <span className="flex-1">Search…</span>
-          <Kbd dark>⌘</Kbd><Kbd dark>K</Kbd>
+      <div className="px-3">
+        <button onClick={onSearch} className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-left text-label text-subtle transition-colors hover:border-line-strong hover:bg-white">
+          <Search className="size-4" aria-hidden />
+          <span className="flex-1">Search</span>
+          <Kbd>⌘K</Kbd>
         </button>
       </div>
 
-      <nav className="relative mt-5 space-y-0.5 px-3" aria-label="Main">
-        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">Workspace</div>
-        {APP_NAV.map((n) => {
-          const on = n.match(path);
-          const Icon = n.icon;
-          return (
-            <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined}
-              className={cn("group relative flex h-10 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors", on ? "text-white" : "text-white/60 hover:bg-white/5 hover:text-white")}>
-              {on && <motion.span layoutId="side-active" className="absolute inset-0 rounded-lg bg-white/10 ring-1 ring-inset ring-white/10" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-              {on && <motion.span layoutId="side-bar" className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-teal-400" />}
-              <Icon className={cn("relative size-[18px]", on ? "text-teal-300" : "")} />
-              <span className="relative flex-1">{n.label}</span>
-              {n.href === "/review" && pending > 0 ? (
-                <span className="relative grid h-5 min-w-5 place-items-center rounded-full bg-defer px-1.5 text-[11px] font-bold text-white num shadow-[0_0_12px_rgb(217_119_6/0.6)]">{pending}</span>
-              ) : (
-                <span className="relative hidden items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 xl:flex"><Kbd dark>g</Kbd><Kbd dark>{n.key}</Kbd></span>
-              )}
-            </Link>
-          );
-        })}
+      <nav className="mt-4 px-3" aria-label="Main">
+        <ul className="space-y-0.5">
+          {APP_NAV.map((n) => {
+            const on = n.match(path);
+            const Icon = n.icon;
+            const showBadge = n.href === "/review" && pending > 0;
+            return (
+              <li key={n.href}>
+                <Link
+                  href={n.href}
+                  aria-current={on ? "page" : undefined}
+                  aria-label={showBadge ? `${n.label}, ${pending} deferred ${pending === 1 ? "case" : "cases"} awaiting review` : undefined}
+                  className={cn(
+                    "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-label transition-colors",
+                    on ? "bg-teal-50 font-semibold text-teal-800" : "text-muted hover:bg-surface-2 hover:text-ink active:bg-surface-3",
+                  )}
+                >
+                  <span aria-hidden className={cn("absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-teal-700 transition-opacity", on ? "opacity-100" : "opacity-0")} />
+                  <Icon className={cn("size-[18px]", on ? "text-teal-700" : "text-subtle group-hover:text-ink")} aria-hidden />
+                  <span className="flex-1">{n.label}</span>
+                  {showBadge && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-defer px-1.5 text-caption font-semibold text-white" aria-hidden>{pending}</span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </nav>
 
-      <div className="relative mt-7 px-6">
-        <div className="pb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/35">Workload</div>
-        <dl className="space-y-2.5 text-[13px]">
-          <SideStat icon={Activity} label="Screenings" value={stats.total} />
-          <SideStat icon={ShieldAlert} label="Referable" value={stats.referable} color="#f87171" />
-          <SideStat icon={Hourglass} label="Awaiting review" value={stats.pending} color="#fbbf24" />
-        </dl>
-      </div>
-
-      <div className="relative mt-auto space-y-3 p-3">
-        <div className="rounded-xl bg-white/5 p-3.5 ring-1 ring-inset ring-white/10">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-white/45">
-            <LiveDot color={api.mode === "mock" ? "#fbbf24" : "#2dd4bf"} /> Inference
-          </div>
-          <div className="mt-1.5 text-[13px] font-semibold">{api.mode === "mock" ? "Mock API" : "FastAPI · live"}</div>
-          <div className="mt-0.5 text-[11px] leading-snug text-white/50">EfficientNet-B0 · MC-dropout · Grad-CAM++ {api.mode === "mock" && "(placeholder outputs)"}</div>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-          <span className="grid size-9 place-items-center rounded-full bg-gradient-to-br from-teal-400 to-teal-700 text-xs font-bold ring-2 ring-white/10">PH</span>
+      <div className="mt-auto space-y-2 border-t border-line p-3">
+        <div className="flex items-center gap-2.5 rounded-lg px-1.5 py-1">
+          <span className="grid size-8 place-items-center rounded-full bg-teal-50 text-caption font-semibold text-teal-800" aria-hidden>PH</span>
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate text-[13px] font-semibold">{site.workspace.clinic}</div>
-            <div className="text-[11px] text-white/50">{site.workspace.role}</div>
+            <div className="truncate text-label font-semibold text-ink">{site.workspace.clinic}</div>
+            <div className="text-caption text-subtle">{site.workspace.role}</div>
           </div>
-          <Link href="/" className="grid size-8 place-items-center rounded-md text-white/50 hover:bg-white/10 hover:text-white" aria-label="Product website" title="Product website">
+          <Link href="/about" className="grid size-8 place-items-center rounded-lg text-subtle transition-colors hover:bg-surface-2 hover:text-ink" aria-label="About RetinaProof">
             <ArrowUpRight className="size-4" />
           </Link>
         </div>
@@ -134,65 +129,52 @@ function Sidebar({ path, pending, stats, onSearch }: { path: string; pending: nu
   );
 }
 
-function SideStat({ icon: Icon, label, value, color }: { icon: React.ElementType; label: string; value: number; color?: string }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <Icon className="size-3.5 text-white/40" style={color ? { color } : undefined} />
-      <dt className="flex-1 text-white/60">{label}</dt>
-      <dd className="font-semibold num text-white/90">{value}</dd>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ topbar */
-const CRUMB: Record<string, string> = { dashboard: "Dashboard", screen: "New screening", review: "Review queue", risk: "Risk & what-if", report: "Report & referral" };
+const CRUMB: Record<string, string> = { screen: "New screening", review: "Review queue", risk: "Risk & what-if", report: "Report & referral" };
 
 function Crumbs({ path }: { path: string }) {
   const seg = path.split("/").filter(Boolean);
-  const items: { label: string; href?: string }[] = [];
+  const items: { label: string; href?: string; mono?: boolean }[] = [];
   if (seg[0] === "result") {
-    items.push({ label: "Dashboard", href: "/dashboard" }, { label: seg[1] ?? "", href: seg[2] ? `/result/${seg[1]}` : undefined });
+    items.push({ label: "Dashboard", href: "/" }, { label: seg[1] ?? "", href: seg[2] ? `/result/${seg[1]}` : undefined, mono: true });
     if (seg[2]) items.push({ label: CRUMB[seg[2]] ?? seg[2] });
-  } else if (seg[0]) items.push({ label: CRUMB[seg[0]] ?? seg[0] });
+  } else if (seg[0]) {
+    items.push({ label: "Dashboard", href: "/" }, { label: CRUMB[seg[0]] ?? seg[0] });
+  } else items.push({ label: "Dashboard" });
   return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
-      <span className="hidden text-subtle sm:inline">{site.workspace.clinic}</span>
-      {items.map((c, i) => (
-        <React.Fragment key={i}>
-          <ChevronRight className="hidden size-3.5 shrink-0 text-faint sm:block" />
-          {c.href ? <Link href={c.href} className={cn("truncate text-subtle hover:text-ink", /^scr_/.test(c.label) && "font-mono text-xs")}>{c.label}</Link>
-            : <span className={cn("truncate font-semibold text-ink", /^scr_/.test(c.label) && "font-mono text-xs")}>{c.label}</span>}
-        </React.Fragment>
-      ))}
+    <nav aria-label="Breadcrumb" className="min-w-0">
+      <ol className="flex min-w-0 items-center gap-1 text-label">
+        {items.map((c, i) => (
+          <li key={i} className="flex min-w-0 items-center gap-1">
+            {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-faint" aria-hidden />}
+            {c.href ? (
+              <Link href={c.href} className={cn("inline-flex min-h-6 min-w-6 items-center truncate rounded text-subtle transition-colors hover:text-ink", c.mono && "font-mono text-caption")}>{c.label}</Link>
+            ) : (
+              <span aria-current="page" className={cn("truncate font-medium text-ink", c.mono && "font-mono text-caption")}>{c.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
     </nav>
   );
 }
 
 function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
-  const [scrolled, setScrolled] = React.useState(false);
-  React.useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 4);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
   return (
-    <header className={cn("no-print sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300", scrolled ? "border-line/80 bg-paper/80 shadow-[0_1px_0_rgb(11_31_51/0.02),0_8px_24px_-12px_rgb(11_31_51/0.12)] backdrop-blur-xl" : "border-transparent bg-paper")}>
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-4 sm:px-6 lg:px-10">
-        <Link href="/dashboard" className="lg:hidden" aria-label="Dashboard"><LogoMark className="size-8" /></Link>
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
+      <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="rounded-lg lg:hidden" aria-label="Dashboard"><LogoMark className="size-7" /></Link>
         <Crumbs path={path} />
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={onSearch} className="hidden h-9 w-64 items-center gap-2 rounded-lg border border-line bg-white px-3 text-[13px] text-faint shadow-xs transition hover:border-line-strong hover:text-subtle md:flex xl:w-72">
-            <Search className="size-4" /> <span className="flex-1 text-left">Search or jump to…</span>
-            <span className="flex items-center gap-0.5"><Kbd><Command className="size-3" /></Kbd><Kbd>K</Kbd></span>
+          <button onClick={onSearch} className="hidden h-8 w-60 items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-label text-subtle transition-colors hover:border-line-strong hover:bg-white md:flex lg:hidden xl:flex">
+            <Search className="size-4" aria-hidden /> <span className="flex-1 text-left">Search screenings…</span>
+            <Kbd>⌘K</Kbd>
+          </button>
+          <button onClick={onSearch} className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden" aria-label="Search">
+            <Search className="size-4" />
           </button>
           <ApiStatusPill compact className="sm:hidden" />
           <ApiStatusPill className="hidden sm:inline-flex" />
-          {!path.startsWith("/screen") && (
-            <Button asChild size="sm" className="hidden h-9 sm:inline-flex">
-              <Link href="/screen"><Plus /> New screening</Link>
-            </Button>
-          )}
         </div>
       </div>
     </header>
@@ -200,31 +182,28 @@ function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
 }
 
 /* ------------------------------------------------------------------ mobile */
-function MobileTab({ href, label, icon: Icon, on, badge }: { href: string; label: string; icon: React.ElementType; on: boolean; badge?: number }) {
+function MobileTabBar({ path, pending }: { path: string; pending: number }) {
   return (
-    <Link href={href} aria-current={on ? "page" : undefined} className={cn("relative flex flex-1 flex-col items-center gap-1 py-2 text-[10.5px] font-semibold", on ? "text-teal-700" : "text-subtle")}>
-      <Icon className="size-5" />
-      {label}
-      {!!badge && <span className="absolute right-[calc(50%-20px)] top-1 grid h-4 min-w-4 place-items-center rounded-full bg-defer px-1 text-[10px] font-bold text-white num">{badge}</span>}
-    </Link>
-  );
-}
-
-function MobileTabBar({ path, pending, onSearch }: { path: string; pending: number; onSearch: () => void }) {
-  const [home, screen, review] = APP_NAV;
-  return (
-    <nav aria-label="Mobile" className="no-print fixed inset-x-3 bottom-3 z-40 lg:hidden">
-      <div className="glass-light flex items-end rounded-2xl px-2 shadow-[0_12px_40px_-8px_rgb(11_31_51/0.3)]">
-        <MobileTab href={home.href} label={home.short} icon={home.icon} on={home.match(path)} />
-        <MobileTab href={review.href} label={review.short} icon={review.icon} on={review.match(path)} badge={pending} />
-        <div className="flex flex-1 justify-center">
-          <Link href={screen.href} aria-label="New screening" className={cn("-mt-6 mb-2 grid size-14 place-items-center rounded-2xl bg-teal-700 text-white shadow-[0_10px_24px_-6px_rgb(15_118_110/0.7)] ring-4 ring-paper transition active:scale-95", screen.match(path) && "bg-ink")}>
-            <ScanEye className="size-6" />
-          </Link>
-        </div>
-        <button onClick={onSearch} className="flex flex-1 flex-col items-center gap-1 py-2 text-[10.5px] font-semibold text-subtle"><Search className="size-5" /> Search</button>
-        <Link href="/" className="flex flex-1 flex-col items-center gap-1 py-2 text-[10.5px] font-semibold text-subtle"><ArrowUpRight className="size-5" /> Website</Link>
-      </div>
+    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto flex max-w-md">
+        {APP_NAV.map((n) => {
+          const on = n.match(path);
+          const Icon = n.icon;
+          const badge = n.href === "/review" && pending > 0;
+          return (
+            <li key={n.href} className="flex-1">
+              <Link href={n.href} aria-current={on ? "page" : undefined}
+                aria-label={badge ? `${n.label}, ${pending} awaiting review` : undefined}
+                className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors", on ? "text-teal-800" : "text-subtle hover:text-ink")}>
+                <span aria-hidden className={cn("absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-teal-700 transition-opacity", on ? "opacity-100" : "opacity-0")} />
+                <Icon className="size-5" aria-hidden />
+                {n.short}
+                {badge && <span aria-hidden className="absolute left-[calc(50%+6px)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-defer px-1 text-[10px] font-semibold text-white">{pending}</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }

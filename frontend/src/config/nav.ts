@@ -11,17 +11,17 @@ export type NavItem = {
 };
 
 export const APP_NAV: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", short: "Home", icon: LayoutDashboard, key: "d", match: (p) => p === "/dashboard" || p.startsWith("/result") },
+  { href: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard, key: "d", match: (p) => p === "/" || p.startsWith("/result") },
   { href: "/screen", label: "New screening", short: "Screen", icon: ScanEye, key: "n", match: (p) => p.startsWith("/screen") },
   { href: "/review", label: "Review queue", short: "Review", icon: UserRoundSearch, key: "r", match: (p) => p.startsWith("/review") },
 ];
 
 export const MARKETING_NAV = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#features", label: "Features" },
-  { href: "/#safety", label: "Safety" },
-  { href: "/#roadmap", label: "Roadmap" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/about#how", label: "How it works" },
+  { href: "/about#features", label: "Features" },
+  { href: "/about#safety", label: "Safety" },
+  { href: "/about#roadmap", label: "Roadmap" },
+  { href: "/about#faq", label: "FAQ" },
 ];
 
 /** Demo samples (public-domain NEI fundus photos). The mock API picks a scenario from the file name. */
