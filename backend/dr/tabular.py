@@ -1,8 +1,9 @@
 """Biomarker risk model and per-factor explanations (features 3, 6, 7).
 
-No tabular dataset has been chosen yet, so `PlaceholderRiskModel` stands in.
-Its coefficients are hand-set for UI development and are NOT clinically valid.
-`scripts/train_risk.py` produces the trained XGBoost replacement.
+`scripts/train_risk.py` produces the trained XGBoost model, which predicts ANY
+retinopathy (the image model predicts referable retinopathy). Until its files are in
+the model folder, `PlaceholderRiskModel` stands in: its coefficients are hand-set for
+UI development and are NOT clinically valid.
 """
 
 import json

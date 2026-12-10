@@ -64,8 +64,8 @@ export default function ResultPage() {
               <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
                 <Meter label="Image model" value={r.risk.image_prob} />
                 {imageOnly ? (
-                  <div className="text-muted"><div className="flex justify-between"><span>Biomarker model</span><b>—</b></div><div className="mt-1 text-[11px]">No biomarkers entered</div></div>
-                ) : <Meter label="Biomarker model" value={r.risk.biomarker_prob!} />}
+                  <div className="text-muted"><div className="flex justify-between"><span>Any DR (health data)</span><b>—</b></div><div className="mt-1 text-[11px]">No biomarkers entered</div></div>
+                ) : <Meter label="Any DR (health data)" value={r.risk.biomarker_prob!} />}
               </div>
               {!defer && r.dr_grade.severity <= 1 && (r.risk.biomarker_prob ?? 0) >= 0.5 && (
                 <p className="mt-4 rounded-md bg-sev-2-bg p-3 text-xs text-sev-2-fg"><b>{r.dr_grade.severity === 0 ? "No DR seen on the retina" : "Only mild DR on the retina"}, but systemic risk is raised.</b> Consider an earlier rescreen and tighter HbA1c / BP control.</p>

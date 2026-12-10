@@ -75,11 +75,28 @@ From `backend/`:
 Preprocessed images are cached in `data/aptos2019/cache_224/`. Delete that folder if you
 change `dr/preprocess.py`.
 
-Biomarker model, once a tabular dataset is chosen:
+Biomarker model, from the public [NHANES](https://wwwn.cdc.gov/nchs/nhanes/) 2005-2008
+survey. `prepare_nhanes.py` lists the files to download into `data/nhanes/`.
 
 ```powershell
+.venv\Scripts\python.exe scripts\prepare_nhanes.py --data-dir ..\data\nhanes --out ..\data\risk.csv
 .venv\Scripts\python.exe scripts\train_risk.py --csv ..\data\risk.csv --label retinopathy
 ```
+
+This writes `checkpoints/risk.json`. To keep models elsewhere, pass `--out-dir` and point
+`DR_MODEL_DIR` at the same folder.
+
+What it is and is not:
+
+- 1,105 people with diabetes, 355 with retinopathy graded from retinal photos.
+  Five-fold cross-validated AUROC 0.79. Not tested on another population.
+- It predicts **any** retinopathy. The image model predicts **referable** retinopathy
+  (moderate or worse), so the two numbers are not the same thing.
+- US adults aged 40 and over. It may not carry over to Indian patients or younger ones.
+- Predicted risk is constrained never to fall as a modifiable reading rises. This is a
+  prior we impose, so what-if shows an association, not the proven effect of a treatment.
+- NCHS permits this data for statistical analysis and reporting only, with no attempt to
+  identify participants.
 
 ## Test
 
@@ -98,7 +115,7 @@ npm run build
 | Piece | State | What it needs |
 | --- | --- | --- |
 | Image grading, defer thresholds | no trained model | APTOS, then `train.py` |
-| Biomarker risk, SHAP, what-if | hand-set placeholder weights | a tabular dataset, then `train_risk.py` |
+| Biomarker risk, SHAP, what-if | trained on US survey data; placeholder until `risk.json` is present | validation on local patients |
 | Fusion weights | preset 0.7 image / 0.3 biomarkers | patients with both a photo and readings |
 | Quality-gate thresholds | set on drawn images | `calibrate_quality.py` on real photos |
 | "Lesion" callouts | attention peaks, lesion type not named | lesion labels (IDRiD) |

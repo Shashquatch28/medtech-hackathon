@@ -20,7 +20,7 @@ from sklearn.model_selection import StratifiedKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dr.tabular import FEATURES, encode  # noqa: E402
+from dr.tabular import FEATURES, MODIFIABLE, encode  # noqa: E402
 
 PARAMS = {
     "objective": "binary:logistic",
@@ -31,6 +31,23 @@ PARAMS = {
     "colsample_bytree": 0.8,
     "min_child_weight": 5,
 }
+# Predicted risk may only rise with these. Without it, the app's what-if view can show
+# risk going UP when a reading improves: small cross-sectional data has such quirks
+# (people already on treatment, thinner patients with longer disease).
+RISK_RISES_WITH = MODIFIABLE | {"diabetes_duration_years", "on_insulin"}
+PARAMS["monotone_constraints"] = "(" + ",".join(str(int(f in RISK_RISES_WITH)) for f in FEATURES) + ")"
+
+
+def with_blanks(x: np.ndarray, y: np.ndarray, copies: int) -> tuple[np.ndarray, np.ndarray]:
+    """Add copies of the rows with random fields blanked.
+
+    Every field is optional in the app, but training data is nearly complete. Without
+    this, what a blank means to the model is close to arbitrary.
+    """
+    rng = np.random.default_rng(0)
+    extra = np.tile(x, (copies, 1))
+    extra[rng.random(extra.shape) < rng.random((len(extra), 1))] = np.nan
+    return np.concatenate([x, extra]), np.concatenate([y, np.tile(y, copies)])
 
 
 def main() -> None:
@@ -38,7 +55,8 @@ def main() -> None:
     p.add_argument("--csv", type=Path, required=True)
     p.add_argument("--label", required=True, help="column with 0/1 DR outcome")
     p.add_argument("--rename", default="{}", help="JSON object: dataset column -> field name")
-    p.add_argument("--rounds", type=int, default=300)
+    p.add_argument("--rounds", type=int, default=150)
+    p.add_argument("--blank-copies", type=int, default=4, help="see with_blanks()")
     p.add_argument("--out-dir", type=Path, default=Path("checkpoints"))
     args = p.parse_args()
 
@@ -58,15 +76,17 @@ def main() -> None:
     if set(np.unique(y)) != {0, 1}:
         raise SystemExit("--label must contain both 0 and 1 and nothing else")
 
-    def matrix(rows, labels):
-        return xgb.DMatrix(x[rows], label=labels, feature_names=FEATURES)
+    def fit(rows):
+        xs, ys = with_blanks(x[rows], y[rows], args.blank_copies)
+        return xgb.train(PARAMS, xgb.DMatrix(xs, label=ys, feature_names=FEATURES), args.rounds)
 
     scores = []
+    # Blanked copies are made from the training rows only, so no patient is in both halves.
     for train, test in StratifiedKFold(5, shuffle=True, random_state=42).split(x, y):
-        booster = xgb.train(PARAMS, matrix(train, y[train]), args.rounds)
-        scores.append(roc_auc_score(y[test], booster.predict(matrix(test, y[test]))))
+        predicted = fit(train).predict(xgb.DMatrix(x[test], feature_names=FEATURES))
+        scores.append(roc_auc_score(y[test], predicted))
 
-    booster = xgb.train(PARAMS, matrix(np.arange(len(y)), y), args.rounds)
+    booster = fit(np.arange(len(y)))
     args.out_dir.mkdir(parents=True, exist_ok=True)
     booster.save_model(str(args.out_dir / "risk.json"))
     meta = {
