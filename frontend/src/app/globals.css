@@ -1,45 +1,59 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   RetinaProof tokens, ported from design-kit/03-design-system/tokens.css
-   into the Tailwind v4 theme. Every token becomes a utility:
-   bg-ink, text-teal-700, bg-sev-3-bg, text-lesion-ma, shadow-card, rounded-card…
-   "Clinical calm": deep ink + ophthalmic teal, cool paper, one severity scale.
+   RetinaProof design system
+   "Clinical calm": deep ink + ophthalmic teal on cool paper, one warm
+   "retina" accent used sparingly, and one ICDR severity scale everywhere.
+   Every token below becomes a Tailwind utility (bg-ink, text-teal-700,
+   bg-sev-3-bg, shadow-card, rounded-card, font-display, animate-scan…).
    ========================================================================== */
 
 @theme {
-  /* Fonts (variables are set by next/font in layout.tsx) */
+  /* ---------- Type (variables set by next/font in app/layout.tsx) ---------- */
   --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-serif), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
   --font-hindi: var(--font-deva), var(--font-inter), sans-serif;
 
-  /* Brand */
+  /* ---------- Brand ---------- */
   --color-ink: #0b1f33;
   --color-ink-2: #17324d;
-  --color-teal-50: #f0fdfa;
+  --color-ink-3: #24496b;
+  --color-ink-950: #06121f;
+
+  --color-teal-50: #effcf9;
+  --color-teal-100: #d3f5ee;
+  --color-teal-200: #a8eadd;
+  --color-teal-300: #6fd6c6;
+  --color-teal-400: #34bfae;
   --color-teal-500: #14b8a6;
   --color-teal-600: #0d9488;
   --color-teal-700: #0f766e;
   --color-teal-800: #115e59;
-  --color-retina: #e4572e;
+  --color-teal-900: #0d4743;
 
-  /* Neutrals */
-  --color-paper: #f7f9fb;
+  --color-retina: #e4572e;
+  --color-retina-soft: #fbe3da;
+  --color-iris: #facc15;
+
+  /* ---------- Neutrals ---------- */
+  --color-paper: #f6f8fa;
   --color-surface: #ffffff;
   --color-surface-2: #f1f5f9;
+  --color-surface-3: #e9eef3;
   --color-line: #e2e8f0;
   --color-line-strong: #cbd5e1;
   --color-muted: #475569;
   --color-subtle: #64748b;
+  --color-faint: #94a3b8;
 
-  /* Dark reading-room viewer */
+  /* ---------- Dark reading-room viewer ---------- */
   --color-viewer: #05080d;
   --color-viewer-surface: #0e141c;
   --color-viewer-line: #1e2935;
   --color-viewer-text: #e6edf3;
 
-  /* ICDR severity scale: one scale everywhere */
+  /* ---------- ICDR severity scale: one scale everywhere ---------- */
   --color-sev-0: #16a34a; --color-sev-0-bg: #dcfce7; --color-sev-0-fg: #14532d;
   --color-sev-1: #65a30d; --color-sev-1-bg: #ecfccb; --color-sev-1-fg: #365314;
   --color-sev-2: #d97706; --color-sev-2-bg: #fef3c7; --color-sev-2-fg: #78350f;
@@ -48,7 +62,13 @@
   --color-sev-ug: #64748b; --color-sev-ug-bg: #f1f5f9; --color-sev-ug-fg: #1e293b;
   --color-sev-dme: #7c3aed; --color-sev-dme-bg: #ede9fe; --color-sev-dme-fg: #4c1d95;
 
-  /* Lesion overlays: cool hues that read on an orange fundus */
+  /* Defer is the loudest state in the product: its own amber surface */
+  --color-defer: #d97706;
+  --color-defer-bg: #fff4d6;
+  --color-defer-tint: #fff9ea;
+  --color-defer-fg: #78350f;
+
+  /* ---------- Lesion overlays: cool hues that read on an orange fundus ---------- */
   --color-lesion-ma: #22d3ee;
   --color-lesion-he: #a855f7;
   --color-lesion-ex: #facc15;
@@ -56,26 +76,40 @@
   --color-lesion-od: #4ade80;
   --color-lesion-fov: #ffffff;
 
-  /* Status */
+  /* ---------- Status ---------- */
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
   --color-info: #0369a1;
   --color-ai: #6366f1;
 
-  /* Shape, depth, motion */
+  /* ---------- Shape, depth, motion ---------- */
   --radius-sm: 6px;
-  --radius-card: 10px;
+  --radius-card: 12px;
   --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --shadow-xs: 0 1px 1px rgb(11 31 51 / 0.04);
   --shadow-sm: 0 1px 2px rgb(11 31 51 / 0.06);
-  --shadow-card: 0 1px 3px rgb(11 31 51 / 0.08), 0 4px 12px rgb(11 31 51 / 0.05);
+  --shadow-card: 0 1px 2px rgb(11 31 51 / 0.05), 0 2px 8px -2px rgb(11 31 51 / 0.06), 0 0 0 1px rgb(11 31 51 / 0.02);
+  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.04), 0 12px 28px -6px rgb(11 31 51 / 0.14);
   --shadow-lg: 0 12px 32px rgb(11 31 51 / 0.12);
+  --shadow-float: 0 24px 64px -12px rgb(6 18 31 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-glow-teal: 0 0 0 1px rgb(20 184 166 / 0.35), 0 8px 32px -4px rgb(20 184 166 / 0.35);
+  --shadow-glow-amber: 0 0 0 1px rgb(217 119 6 / 0.35), 0 8px 32px -4px rgb(217 119 6 / 0.35);
   --ease-clinical: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* Animations used by the motion snippets */
+  /* ---------- Animations ---------- */
   --animate-scan: scan 2.4s var(--ease-clinical) infinite;
   --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: sweep 14s linear infinite;
+  --animate-spin-slower: sweep 40s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-sweep: sweep 4s linear infinite;
+  --animate-blink: blink 1.4s ease-in-out infinite;
 
   @keyframes scan {
     0% { transform: translateY(-100%); opacity: 0; }
@@ -85,29 +119,178 @@
   }
   @keyframes pulse-ring {
     0% { transform: scale(0.9); opacity: 0.9; }
-    100% { transform: scale(1.35); opacity: 0; }
+    100% { transform: scale(1.6); opacity: 0; }
   }
   @keyframes shimmer {
     0% { background-position: -400px 0; }
     100% { background-position: 400px 0; }
   }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes sweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
 }
 
+/* Keyframes used through arbitrary animate-[name_…] utilities (always emitted) */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, 8px) scale(0.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
 @layer base {
-  html { -webkit-font-smoothing: antialiased; }
-  body { @apply bg-paper text-ink font-sans text-sm; }
-  :focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(20 184 166 / 0.45); border-radius: 6px; }
-  [lang="hi"] { font-family: var(--font-hindi); line-height: 1.6; }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body { @apply bg-paper text-ink font-sans text-sm; font-feature-settings: "cv11", "ss01"; }
+  ::selection { background: rgb(20 184 166 / 0.25); }
+  :focus-visible { outline: 2px solid var(--color-teal-500); outline-offset: 2px; border-radius: 6px; }
+  [lang="hi"], [lang="mr"] { font-family: var(--font-hindi); line-height: 1.65; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
 @utility num { font-variant-numeric: tabular-nums; }
+
+/* Editorial serif with optical tightening for headlines */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+
+/* Film grain: inline SVG turbulence, no network request */
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hairline grid for dark hero sections */
+@utility bg-grid-dark {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(rgb(11 31 51 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(11 31 51 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+@utility bg-dots {
+  background-image: radial-gradient(rgb(11 31 51 / 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
 
 @utility bg-retina-glow {
   background:
     radial-gradient(60% 60% at 75% 40%, rgb(228 87 46 / 0.28), transparent 60%),
-    radial-gradient(40% 40% at 70% 45%, rgb(250 204 21 / 0.18), transparent 60%),
+    radial-gradient(40% 40% at 70% 45%, rgb(250 204 21 / 0.16), transparent 60%),
     radial-gradient(80% 80% at 20% 10%, rgb(20 184 166 / 0.18), transparent 60%),
     #0b1f33;
+}
+@utility bg-aurora {
+  background:
+    radial-gradient(50% 60% at 85% 20%, rgb(228 87 46 / 0.22), transparent 70%),
+    radial-gradient(45% 55% at 10% 30%, rgb(20 184 166 / 0.22), transparent 70%),
+    radial-gradient(60% 50% at 50% 110%, rgb(99 102 241 / 0.16), transparent 70%),
+    var(--color-ink-950);
+}
+
+/* Frosted panel for content over imagery */
+@utility glass {
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+}
+@utility glass-light {
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.6);
+}
+
+/* Teal → iris gradient text, used once or twice per page at most */
+@utility text-gradient {
+  background: linear-gradient(100deg, #5eead4 0%, #fbbf24 55%, #fb7c56 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-ink {
+  background: linear-gradient(100deg, var(--color-teal-700), var(--color-ink) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 1px gradient border via mask (works on any radius) */
+@utility ring-gradient {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.04) 40%, rgb(20 184 166 / 0.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Cursor spotlight: set --mx/--my from JS (components/motion/spotlight.tsx) */
+@utility spotlight {
+  background-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(20 184 166 / 0.10), transparent 45%);
+}
+@utility spotlight-dark {
+  background-image: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(94 234 212 / 0.12), transparent 45%);
+}
+
+@utility mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+@utility mask-fade-b {
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+  mask-image: linear-gradient(180deg, #000 60%, transparent);
+}
+@utility mask-radial {
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
 }
 
 @utility skeleton {
@@ -116,6 +299,25 @@
   animation: var(--animate-shimmer);
 }
 
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Conic radar sweep used by the scanner visuals */
+@utility bg-sweep {
+  background: conic-gradient(from 0deg, transparent 0deg, rgb(94 234 212 / 0.0) 250deg, rgb(94 234 212 / 0.35) 340deg, rgb(94 234 212 / 0.7) 360deg);
+}
+
+/* Range input reset (biomarker steppers) */
+@utility no-spin {
+  -moz-appearance: textfield;
+  &::-webkit-outer-spin-button, &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+/* ==========================================================================
+   Print (report page, A4)
+   ========================================================================== */
 @media print {
   .no-print { display: none !important; }
   body { background: white; }

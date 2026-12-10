@@ -1,6 +1,6 @@
 import { ArrowUp, ArrowDown, Info, Lock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { SeverityBadge, SeverityScale } from "@/components/severity";
+import { SeverityBadge, SeverityScale } from "@/components/clinical/severity";
 import { lesionMeta, pct, shapSentence } from "@/lib/clinical";
 import type { AnalyzeResponse, Biomarkers } from "@/lib/types";
 import { cn } from "@/lib/utils";
