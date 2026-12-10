@@ -11,7 +11,7 @@ export function Slider({ className, thumbLabel, ...props }: React.ComponentProps
       </S.Track>
       <S.Thumb
         aria-label={thumbLabel ?? props["aria-label"] ?? "value"}
-        className="block size-[18px] rounded-full border-2 border-teal-700 bg-white shadow-sm transition-[box-shadow,transform] duration-150 hover:shadow-[0_0_0_4px_rgb(15_118_110/0.12)] active:scale-95"
+        className="block size-5 rounded-full border-2 border-teal-700 bg-white shadow-sm transition-[box-shadow,transform] duration-150 hover:shadow-[0_0_0_4px_rgb(15_118_110/0.12)] active:scale-95 pointer-coarse:size-6"
       />
     </S.Root>
   );

@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDown, ArrowUp, RotateCcw, Target, Info, Minus, SlidersHorizontal, Gauge } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, PanelTitle } from "@/components/ui/card";
@@ -57,8 +56,8 @@ export default function WhatIfPage() {
   const delta = res?.delta ?? 0;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-12">
-      <Card className="lg:col-span-7">
+    <div className="grid gap-5 xl:grid-cols-12 [&>*]:min-w-0">
+      <Card className="xl:col-span-7">
         <PanelTitle icon={SlidersHorizontal} title="What if…" desc="Move a slider to see how the fused risk changes. Only factors the patient can change are adjustable.">
           <Button variant="secondary" size="sm" onClick={() => setVals(Object.fromEntries(SLIDERS.map((s) => [s.key, s.target])) as Mod)}><Target /> Typical targets</Button>
           <Button variant="ghost" size="sm" onClick={() => setVals(baseline)} disabled={!changed.length}><RotateCcw /> Reset</Button>
@@ -97,19 +96,17 @@ export default function WhatIfPage() {
         </CardContent>
       </Card>
 
-      <div className="space-y-5 lg:col-span-5">
-        <Card className="lg:sticky lg:top-20">
+      <div className="space-y-5 xl:col-span-5">
+        <Card className="xl:sticky xl:top-20">
           <PanelTitle icon={Gauge} title="Predicted fused risk" desc="Dashed needle = baseline">
             <span aria-live="polite" className={cn("text-caption text-subtle transition-opacity duration-150", loading ? "opacity-100" : "opacity-0")}>{loading ? "Updating…" : ""}</span>
           </PanelTitle>
           <CardContent>
             <div className={cn("flex justify-center transition-opacity duration-150", loading && "opacity-60")}><RiskGauge score={score} band={band} baseline={changed.length ? base.fused_score : undefined} /></div>
-            <AnimatePresence mode="wait">
-              <motion.div key={delta.toFixed(2)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className={cn("mx-auto mt-3 flex w-fit items-center gap-2 rounded-full px-3.5 py-1 text-label font-semibold", delta < 0 ? "bg-sev-0-bg text-sev-0-fg" : delta > 0 ? "bg-sev-4-bg text-sev-4-fg" : "bg-surface-2 text-muted")}>
+            <div key={delta.toFixed(2)} aria-live="polite" className={cn("mx-auto mt-3 flex w-fit animate-fade-in items-center gap-2 rounded-full px-3.5 py-1 text-label font-semibold", delta < 0 ? "bg-sev-0-bg text-sev-0-fg" : delta > 0 ? "bg-sev-4-bg text-sev-4-fg" : "bg-surface-2 text-muted")}>
                 {delta < 0 ? <ArrowDown className="size-4" aria-hidden /> : delta > 0 ? <ArrowUp className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
                 {delta === 0 ? "No change from baseline" : `${delta > 0 ? "+" : ""}${delta.toFixed(2)} vs baseline`}
-              </motion.div>
-            </AnimatePresence>
+            </div>
             <div className="mt-5 space-y-2 text-caption">
               <Row label="Baseline" score={base.fused_score} band={<BandBadge band={base.band} />} />
               <Row label="What-if" score={score} band={<BandBadge band={band} />} strong />

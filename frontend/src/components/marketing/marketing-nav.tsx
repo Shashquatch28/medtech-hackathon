@@ -9,7 +9,7 @@ import { MARKETING_NAV } from "@/config/nav";
 export function MarketingNav() {
   const [open, setOpen] = React.useState(false);
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-50 border-b border-line bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5">
         <Link href="/about" aria-label="RetinaProof home" className="rounded-lg"><Logo /></Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">

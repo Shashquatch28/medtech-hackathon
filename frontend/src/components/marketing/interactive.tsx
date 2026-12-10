@@ -78,18 +78,18 @@ function WhatIf() {
 function Fusion() {
   const rows = [{ l: "Retina image", v: 0.12, c: "var(--color-sev-0)", note: "No DR visible" }, { l: "Biomarkers", v: 0.86, c: "var(--color-sev-4)", note: "HbA1c 9.6 · BP 150/92" }, { l: "Fused", v: 0.52, c: "var(--color-sev-2)", note: "Moderate: rescreen sooner" }];
   return (
-    <dl className="space-y-3">
+    <ul className="space-y-3">
       {rows.map((r, i) => (
-        <div key={r.l} className={cn("grid grid-cols-[96px_1fr_40px] items-center gap-3", i === 2 && "border-t border-line pt-3")}>
-          <dt className={cn("text-label", i === 2 ? "font-semibold text-ink" : "text-muted")}>{r.l}</dt>
+        <li key={r.l} className={cn("grid grid-cols-[96px_1fr_40px] items-center gap-3", i === 2 && "border-t border-line pt-3")}>
+          <span className={cn("text-label", i === 2 ? "font-semibold text-ink" : "text-muted")}>{r.l}</span>
           <div>
             <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden><div className="h-full rounded-full" style={{ width: `${r.v * 100}%`, background: r.c }} /></div>
             <div className="mt-1 text-caption text-subtle">{r.note}</div>
           </div>
-          <dd className="text-right text-label font-semibold text-ink">{r.v.toFixed(2)}</dd>
-        </div>
+          <span className="text-right text-label font-semibold text-ink">{r.v.toFixed(2)}</span>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 }
 

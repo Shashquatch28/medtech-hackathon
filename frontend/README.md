@@ -2,7 +2,7 @@
 
 The web app from [`documentation/blueprint.md`](../documentation/blueprint.md) §6: all six routes, built against the §5 API contract with an in-browser mock, so it runs with **no backend**. A product landing page lives at `/about`.
 
-Stack: Next.js 16 (App Router, TypeScript), Tailwind v4 with the RetinaProof design tokens, Radix primitives (shadcn-style), Lucide icons, framer-motion, react-zoom-pan-pinch, react-compare-slider.
+Stack: Next.js 16 (App Router, TypeScript, React Compiler), Tailwind v4 with the RetinaProof design tokens, Radix primitives (shadcn-style), Lucide icons, react-zoom-pan-pinch, react-compare-slider (lazy-loaded).
 
 ![Deferred result: the amber defer banner is the most dominant element](docs/screenshots/05-result-deferred.png)
 
@@ -14,6 +14,15 @@ npm run dev          # http://localhost:3000  (mock API, placeholder data)
 npm run build && npm start
 npm run lint         # ESLint (next/core-web-vitals + typescript)
 npm run typecheck    # tsc --noEmit
+```
+
+QA kit (needs the app running; uses your installed Chrome, writes screenshots to `qa-output/`):
+
+```bash
+npm run qa:sweep          # every route at 360 / 768 / 1024 / 1440 px: overflow, clipping, <24px targets, console errors
+npm run qa:interactions   # input latency (Event Timing, like INP) for real actions at 4x CPU slowdown
+npm run qa:e2e            # capture → analyse → result → dashboard → ⌘K → review, end to end
+# BASE_URL=http://localhost:3000 by default; CHROME_PATH=/path/to/chrome to override the browser
 ```
 
 Use the live FastAPI service instead of the mock:
@@ -53,6 +62,16 @@ All tokens live in the `@theme` block of [`src/app/globals.css`](src/app/globals
 - **Accessibility.** Colour is never the only signal: grade badges carry shield icons (referable / not), risk badges carry signal-strength icons, statuses carry their own icons and words. Landmarks, skip link, `aria-current`, labelled controls, keyboard-operable segmented controls and grade pickers.
 
 If you add a custom token scale (font size, radius, shadow), also register it in `src/lib/utils.ts` so `cn()` (tailwind-merge) does not drop it.
+
+## Performance: keeping it fast on clinic phones
+
+Measured with Lighthouse (mobile profile: slow 4G, 4x CPU) on a production build: performance 85–90 on every app route, accessibility 100, layout shift 0, and every measured interaction under 200 ms at 4x CPU. Rules that got it there; keep them:
+
+- **Fonts.** Only Inter is preloaded. IBM Plex Mono and Noto Sans Devanagari load on first use; Devanagari applies only to elements marked `lang="hi"` / `lang="mr"` (it is deliberately not in the default font stack). Always tag Hindi/Marathi text with `lang`.
+- **Images.** Static fundus images go through `FundusImage` / `FundusThumb` (`next/image`: resized, WebP/AVIF). Device captures are data URLs and render as-is.
+- **JavaScript.** No animation library: motion is CSS. The ⌘K palette loads in idle time, and the compare slider loads on first use. React Compiler memoises components, so typing or dragging only re-renders what changed.
+- **Rendering.** No `backdrop-filter` on sticky/fixed bars (it repaints on every scroll frame on low-end phones). Skeletons pulse opacity (compositor-only), not a shimmering background. The landing lens moves via CSS variables, not React state.
+- **Layout shift.** Anything that appears after client data loads keeps a reserved slot (e.g. the dashboard's defer alert / all-clear strip).
 
 ## Where things are
 

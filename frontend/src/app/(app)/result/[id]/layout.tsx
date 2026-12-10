@@ -72,12 +72,12 @@ function ResultSkeleton() {
         <Skeleton className="h-9 w-80 rounded-lg" />
       </div>
       <Skeleton className="h-28 rounded-xl" />
-      <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+      <div className="mt-5 grid gap-5 xl:grid-cols-12">
+        <div className="space-y-5 xl:col-span-7">
           <Skeleton className="aspect-[3/2] rounded-card" />
           <div className="grid gap-5 md:grid-cols-2"><Skeleton className="h-56 rounded-card" /><Skeleton className="h-56 rounded-card" /></div>
         </div>
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-5 xl:col-span-5">
           <Skeleton className="h-52 rounded-card" />
           <Skeleton className="h-80 rounded-card" />
         </div>

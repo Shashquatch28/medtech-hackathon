@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, CornerDownLeft, Globe, ImageIcon, RotateCcw, Search, SearchX, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
+import { FundusImage } from "@/components/clinical/heatmap-viewer";
 import { toast } from "@/components/ui/toast";
 import { APP_NAV, SAMPLES } from "@/config/nav";
 import { screeningStore, useScreenings } from "@/lib/store";
@@ -112,8 +113,7 @@ function CommandBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
                   >
                     {c.thumb ? (
                       <span aria-hidden className="relative size-8 shrink-0 overflow-hidden rounded-lg bg-viewer">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={c.thumb} alt="" className="size-full object-cover" />
+                        <FundusImage src={c.thumb} sizes="32px" className="object-cover" />
                         {c.tone && <span className="absolute bottom-0.5 right-0.5 size-2 rounded-full ring-2 ring-white" style={{ background: c.tone }} />}
                       </span>
                     ) : (

@@ -1,7 +1,13 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import { TransformWrapper, TransformComponent, useControls } from "react-zoom-pan-pinch";
-import { ReactCompareSlider } from "react-compare-slider";
+// Loaded only when the user turns on "Compare original".
+const ReactCompareSlider = dynamic(() => import("react-compare-slider").then((m) => m.ReactCompareSlider), {
+  ssr: false,
+  loading: () => <div className="aspect-[3/2] w-full animate-pulse bg-viewer" />,
+});
 import { ZoomIn, ZoomOut, Maximize, Layers, SplitSquareHorizontal } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -19,16 +25,23 @@ export function ScanSweep({ className }: { className?: string }) {
   );
 }
 
+/**
+ * Fills its (relative) parent. Static files go through next/image (resized, WebP/AVIF);
+ * captures stored on the device are data URLs and render as-is.
+ */
+export function FundusImage({ src, alt = "", sizes, className, priority, draggable }: { src: string; alt?: string; sizes: string; className?: string; priority?: boolean; draggable?: boolean }) {
+  if (src.startsWith("/"))
+    return <Image src={src} alt={alt} fill sizes={sizes} className={className} draggable={draggable} preload={priority} fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt={alt} className={cn("absolute inset-0 size-full", className)} draggable={draggable} decoding="async" loading={priority ? "eager" : "lazy"} />;
+}
+
 /** Small fundus thumbnail with an optional heatmap tint (dashboard rows, review list). */
-export function FundusThumb({ src, heatmap, alt = "", className }: { src: string; heatmap?: string; alt?: string; className?: string }) {
+export function FundusThumb({ src, heatmap, alt = "", className, size = 48 }: { src: string; heatmap?: string; alt?: string; className?: string; size?: number }) {
   return (
     <span className={cn("relative block shrink-0 overflow-hidden rounded-lg bg-viewer", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="size-full object-cover" loading="lazy" decoding="async" />
-      {heatmap && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={asImageSrc(heatmap)} alt="" className="absolute inset-0 size-full object-cover opacity-45 mix-blend-screen" loading="lazy" decoding="async" />
-      )}
+      <FundusImage src={src} alt={alt} sizes={`${size}px`} className="object-cover" />
+      {heatmap && <FundusImage src={asImageSrc(heatmap)} sizes={`${size}px`} className="object-cover opacity-45 mix-blend-screen" />}
     </span>
   );
 }
@@ -56,11 +69,11 @@ export function HeatmapViewer({ image, heatmap, analysing = false }: { image: st
 
   const stack = (withHeat: boolean) => (
     <div className="relative aspect-[3/2] w-full bg-viewer">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt="Fundus photograph" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+      <FundusImage src={image} alt="Fundus photograph" sizes="(max-width: 1024px) 100vw, 720px" className="object-contain" draggable={false} priority />
       {withHeat && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={hm} alt="Grad-CAM heatmap overlay" className="absolute inset-0 h-full w-full object-contain mix-blend-screen transition-opacity duration-200" style={{ opacity: opacity / 100 }} draggable={false} />
+        <div className="absolute inset-0 mix-blend-screen transition-opacity duration-200" style={{ opacity: opacity / 100 }}>
+          <FundusImage src={hm} alt="Grad-CAM heatmap overlay" sizes="(max-width: 1024px) 100vw, 720px" className="object-contain" draggable={false} />
+        </div>
       )}
     </div>
   );

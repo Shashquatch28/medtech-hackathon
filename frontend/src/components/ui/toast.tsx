@@ -2,7 +2,6 @@
 /* Minimal toast system: a tiny external store + one <Toaster/> in the app shell.
    toast.success("Saved") from anywhere (no provider needed). */
 import { useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Info, X } from "lucide-react";
 
 type Tone = "success" | "info";
@@ -39,16 +38,10 @@ export function Toaster() {
   );
   return (
     <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:items-end lg:pr-6">
-      <AnimatePresence initial={false}>
-        {list.map((t) => (
-          <motion.div
+      {list.map((t) => (
+          <div
             key={t.id}
-            layout
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay"
+            className="pointer-events-auto flex w-full max-w-sm animate-fade-in items-start gap-3 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay"
           >
             {t.tone === "success" ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-teal-700" /> : <Info className="mt-0.5 size-5 shrink-0 text-info" />}
             <div className="min-w-0 flex-1">
@@ -58,9 +51,8 @@ export function Toaster() {
             <button onClick={() => dismiss(t.id)} className="rounded-md p-0.5 text-subtle transition-colors hover:bg-surface-2 hover:text-ink" aria-label="Dismiss notification">
               <X className="size-4" />
             </button>
-          </motion.div>
+          </div>
         ))}
-      </AnimatePresence>
     </div>
   );
 }

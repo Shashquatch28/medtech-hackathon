@@ -42,7 +42,7 @@ export function Hero() {
             <span className="rounded-full border border-dashed border-line-strong px-2 py-0.5 text-subtle">Demo · placeholder output</span>
           </div>
           <GradCamLens className="mx-auto max-w-[380px]" />
-          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4">
+          <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-4">
             <div><dt className="text-caption text-subtle">AI grade</dt><dd className="mt-1"><SeverityBadge severity={3} /></dd></div>
             <div><dt className="text-caption text-subtle">Confidence</dt><dd className="mt-1 text-section text-ink">88%</dd></div>
             <div><dt className="text-caption text-subtle">Fused risk</dt><dd className="mt-1 flex items-center gap-1.5"><span className="text-section text-ink">0.74</span><BandBadge band="high" /></dd></div>
@@ -68,15 +68,14 @@ export function Impact() {
     <section aria-labelledby="impact-title" className="py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading id="impact-title" overline="The problem" title="Blindness from diabetes is preventable. Screening is the bottleneck." desc="Diabetic retinopathy is silent until vision is already failing. Most patients are seen in primary care, where there may be a camera but rarely an ophthalmologist." />
-        <dl className="mt-10 grid gap-4 sm:grid-cols-3">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-3">
           {STATS.map((s) => (
-            <div key={s.label} className="rounded-card border border-line bg-white p-6 shadow-card">
-              <dt className="sr-only">{s.label}</dt>
-              <dd className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{s.value}<sup className="ml-1 align-super text-caption font-semibold text-teal-700">{s.source}</sup></dd>
+            <li key={s.label} className="rounded-card border border-line bg-white p-6 shadow-card">
+              <p className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{s.value}<sup className="ml-1 align-super text-caption font-semibold text-teal-700"><span className="sr-only">source </span>{s.source}</sup></p>
               <p className="mt-3 text-body text-muted">{s.label}</p>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
         <ol className="mt-5 space-y-1 text-caption text-subtle">
           {SOURCES.map((s, i) => <li key={i}><sup className="mr-1 font-semibold">{i + 1}</sup>{s}</li>)}
         </ol>

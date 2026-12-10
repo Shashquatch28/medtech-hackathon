@@ -20,13 +20,13 @@ export function Footer() {
           {COLS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <h2 className="text-overline uppercase text-subtle">{c.title}</h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-2 space-y-0.5">
                 {c.links.map((l) => (
                   <li key={l.label}>
                     {l.external ? (
-                      <a href={l.href} target="_blank" rel="noreferrer" className="text-body text-muted transition-colors hover:text-ink">{l.label}<span className="sr-only"> (opens in a new tab)</span> ↗</a>
+                      <a href={l.href} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center text-body text-muted transition-colors hover:text-ink">{l.label}<span className="sr-only"> (opens in a new tab)</span>&nbsp;↗</a>
                     ) : (
-                      <Link href={l.href} className="text-body text-muted transition-colors hover:text-ink">{l.label}</Link>
+                      <Link href={l.href} className="inline-flex min-h-8 items-center text-body text-muted transition-colors hover:text-ink">{l.label}</Link>
                     )}
                   </li>
                 ))}

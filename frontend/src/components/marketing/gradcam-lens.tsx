@@ -4,39 +4,46 @@ import Image from "next/image";
 import { Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const REST = { x: 49, y: 48 }; // strongest hotspot of the demo heatmap
-
 /**
  * The landing page's single effect (a "lens" reveal in the style of Aceternity's Lens):
  * the Grad-CAM heatmap shows only inside a circle that follows the pointer and rests on
  * the main lesion. A toggle reveals the full heatmap for keyboard and touch users.
+ * Movement writes CSS variables through a ref and is batched per frame, so React never
+ * re-renders while the pointer moves (see .lens in globals.css).
  */
 export function GradCamLens({ className }: { className?: string }) {
   const ref = React.useRef<HTMLDivElement>(null);
-  const [w, setW] = React.useState(400);
-  const [pos, setPos] = React.useState(REST);
-  const [tracking, setTracking] = React.useState(false);
+  const frame = React.useRef(0);
   const [full, setFull] = React.useState(false);
 
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    const ro = new ResizeObserver(([e]) => el.style.setProperty("--lens-r", `${Math.round(e.contentRect.width * 0.22)}px`));
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(frame.current); };
   }, []);
 
-  const onMove = (e: React.PointerEvent) => {
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
-    const r = ref.current!.getBoundingClientRect();
-    setTracking(true);
-    setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100;
+    const y = ((e.clientY - r.top) / r.height) * 100;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      el.dataset.tracking = "true";
+      el.style.setProperty("--lens-x", `${x}%`);
+      el.style.setProperty("--lens-y", `${y}%`);
+    });
   };
-  const onLeave = () => { setTracking(false); setPos(REST); };
-
-  const r = w * 0.22;
-  const mask = full ? "none" : `radial-gradient(circle ${r}px at ${pos.x}% ${pos.y}%, #000 ${r * 0.9}px, transparent ${r}px)`;
-  const ease = tracking ? "none" : "all 250ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+  const onLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(frame.current);
+    el.dataset.tracking = "false";
+    el.style.removeProperty("--lens-x");
+    el.style.removeProperty("--lens-y");
+  };
 
   return (
     <div className={cn("relative", className)}>
@@ -44,17 +51,15 @@ export function GradCamLens({ className }: { className?: string }) {
         ref={ref}
         onPointerMove={onMove}
         onPointerLeave={onLeave}
-        className="relative aspect-square w-full cursor-crosshair overflow-hidden rounded-full bg-viewer"
+        className="lens relative aspect-square w-full cursor-crosshair overflow-hidden rounded-full bg-viewer"
         role="img"
         aria-label="Demo fundus photograph with a Grad-CAM heatmap showing where the model looked (placeholder output)"
       >
-        <Image src="/images/fundus/round/npdr.webp" alt="" fill sizes="(max-width: 1024px) 80vw, 420px" className="object-cover" preload />
-        <div className="absolute inset-0" style={{ WebkitMaskImage: mask, maskImage: mask, transition: ease }}>
-          <Image src="/images/fundus/round/npdr-heatmap.webp" alt="" fill sizes="420px" className="object-cover mix-blend-screen" />
+        <Image src="/images/fundus/round/npdr.webp" alt="" fill sizes="(max-width: 1024px) 80vw, 380px" className="object-cover" preload />
+        <div className={cn("absolute inset-0", !full && "lens-heat")}>
+          <Image src="/images/fundus/round/npdr-heatmap.webp" alt="" fill sizes="(max-width: 1024px) 80vw, 380px" className="object-cover mix-blend-screen" />
         </div>
-        {!full && (
-          <span aria-hidden className="pointer-events-none absolute rounded-full ring-2 ring-white/90" style={{ width: r * 2, height: r * 2, left: `calc(${pos.x}% - ${r}px)`, top: `calc(${pos.y}% - ${r}px)`, transition: ease }} />
-        )}
+        {!full && <span aria-hidden className="lens-ring pointer-events-none absolute rounded-full ring-2 ring-white/90" />}
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_40px_8px_rgb(0_0_0/0.4)]" />
       </div>
       <button

@@ -33,8 +33,8 @@ export default function ResultPage() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-7">
+      <div className="grid gap-5 xl:grid-cols-12 [&>*]:min-w-0">
+        <div className="space-y-5 xl:col-span-7">
           <HeatmapViewer image={rec.image_url} heatmap={r.heatmap} />
           <div className="grid gap-5 md:grid-cols-2">
             <Card>
@@ -48,7 +48,7 @@ export default function ResultPage() {
           </div>
         </div>
 
-        <div className="space-y-5 lg:col-span-5">
+        <div className="space-y-5 xl:col-span-5">
           <GradeCard r={r} provisional={defer} />
 
           <Card>

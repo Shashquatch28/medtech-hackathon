@@ -40,7 +40,7 @@ export default function ReviewQueue() {
     return (
       <>
         {header}
-        <div aria-busy="true" className="grid gap-5 lg:grid-cols-[320px_1fr]">
+        <div aria-busy="true" className="grid gap-5 xl:grid-cols-[320px_1fr]">
           <LoadingLabel>Loading review queue</LoadingLabel>
           <Card className="p-2">{Array.from({ length: 3 }, (_, i) => <div key={i} className="flex items-center gap-3 p-2.5"><Skeleton className="size-12 rounded-lg" /><div className="flex-1 space-y-1.5"><Skeleton className="h-3 w-2/3" /><Skeleton className="h-2.5 w-1/2" /></div></div>)}</Card>
           <Card className="p-5"><Skeleton className="h-6 w-48" /><Skeleton className="mt-4 aspect-[3/2] rounded-card" /><Skeleton className="mt-4 h-10 w-full" /></Card>
@@ -65,11 +65,11 @@ export default function ReviewQueue() {
           />
         </Card>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[320px_1fr]">
-          <Card className="lg:sticky lg:top-20">
+        <div className="grid items-start gap-5 xl:grid-cols-[320px_1fr] [&>*]:min-w-0">
+          <Card className="xl:sticky xl:top-20">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 className="text-section text-ink">Pending <span className="ml-1 text-defer-fg">{pending.length}</span></h2>
-              <span className="hidden items-center gap-1 text-caption text-subtle lg:flex"><Kbd>j</Kbd><Kbd>k</Kbd> move</span>
+              <span className="hidden items-center gap-1 text-caption text-subtle xl:flex"><Kbd>j</Kbd><Kbd>k</Kbd> move</span>
             </div>
             <ul className="space-y-1 p-2" aria-label="Pending deferred cases">
               {pending.map((s) => {

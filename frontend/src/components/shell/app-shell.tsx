@@ -1,12 +1,12 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Kbd } from "@/components/ui/kbd";
 import { Toaster } from "@/components/ui/toast";
-import { CommandMenu } from "@/components/shell/command-menu";
 import { ApiStatusPill } from "@/components/shell/api-status";
 import { APP_NAV } from "@/config/nav";
 import { site } from "@/config/site";
@@ -16,6 +16,11 @@ import { useScreenings } from "@/lib/store";
 import { isPendingReview } from "@/lib/selectors";
 import { cn } from "@/lib/utils";
 
+/* The command menu (and its dialog) is not needed for first paint: fetch it when the
+   browser is idle, or immediately on first use. */
+const loadCommandMenu = () => import("@/components/shell/command-menu");
+const CommandMenu = dynamic(() => loadCommandMenu().then((m) => m.CommandMenu), { ssr: false });
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
@@ -23,8 +28,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
   const pending = hydrated ? all.filter(isPendingReview).length : 0;
   const [cmd, setCmd] = React.useState(false);
+  const [cmdMounted, setCmdMounted] = React.useState(false);
+  const openCmd = React.useCallback(() => { setCmdMounted(true); setCmd(true); }, []);
 
-  useHotkey(["mod+k", "/"], (e) => { e.preventDefault(); setCmd((o) => !o); });
+  React.useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const h = idle(() => { void loadCommandMenu(); }, { timeout: 5000 });
+    return () => cancel(h);
+  }, []);
+
+  useHotkey(["mod+k", "/"], (e) => { e.preventDefault(); setCmdMounted(true); setCmd((o) => !o); });
   // "g" then d / n / r jumps between sections.
   const gAt = React.useRef(0);
   useHotkey("g", () => { gAt.current = Date.now(); });
@@ -37,9 +51,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:pl-[232px] print:pl-0">
       <a href="#main" className="sr-only z-[80] rounded-lg bg-white px-3 py-2 text-label shadow-overlay focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
-      <Sidebar path={path} pending={pending} onSearch={() => setCmd(true)} />
+      <Sidebar path={path} pending={pending} onSearch={openCmd} />
       <div className="flex min-h-dvh flex-col">
-        <Topbar path={path} onSearch={() => setCmd(true)} />
+        <Topbar path={path} onSearch={openCmd} />
         <main id="main" className="print-reset mx-auto w-full max-w-[1240px] flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">{children}</main>
         <footer className="no-print hidden border-t border-line px-8 py-3.5 text-caption text-subtle lg:flex lg:items-center lg:justify-between">
           <span>Screening aid, not a diagnosis. Every result needs clinical confirmation.</span>
@@ -47,7 +61,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
       <MobileTabBar path={path} pending={pending} />
-      <CommandMenu open={cmd} onOpenChange={setCmd} />
+      {cmdMounted && <CommandMenu open={cmd} onOpenChange={setCmd} />}
       <Toaster />
     </div>
   );
@@ -134,7 +148,7 @@ function Crumbs({ path }: { path: string }) {
           <li key={i} className="flex min-w-0 items-center gap-1">
             {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-faint" aria-hidden />}
             {c.href ? (
-              <Link href={c.href} className={cn("truncate rounded text-subtle transition-colors hover:text-ink", c.mono && "font-mono text-caption")}>{c.label}</Link>
+              <Link href={c.href} className={cn("inline-flex min-h-6 min-w-6 items-center truncate rounded text-subtle transition-colors hover:text-ink", c.mono && "font-mono text-caption")}>{c.label}</Link>
             ) : (
               <span aria-current="page" className={cn("truncate font-medium text-ink", c.mono && "font-mono text-caption")}>{c.label}</span>
             )}
@@ -147,7 +161,7 @@ function Crumbs({ path }: { path: string }) {
 
 function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="rounded-lg lg:hidden" aria-label="Dashboard"><LogoMark className="size-7" /></Link>
         <Crumbs path={path} />
@@ -170,7 +184,7 @@ function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
 /* ------------------------------------------------------------------ mobile */
 function MobileTabBar({ path, pending }: { path: string; pending: number }) {
   return (
-    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="mx-auto flex max-w-md">
         {APP_NAV.map((n) => {
           const on = n.match(path);

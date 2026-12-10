@@ -1,20 +1,33 @@
-"use client";
 import * as React from "react";
-import { Tooltip as T } from "radix-ui";
 import { cn } from "@/lib/utils";
 
-export const TooltipProvider = T.Provider;
+const SIDE = {
+  top: "bottom-full left-1/2 mb-1.5 -translate-x-1/2",
+  bottom: "top-full right-0 mt-1.5",
+  left: "right-full top-1/2 mr-1.5 -translate-y-1/2",
+  right: "left-full top-1/2 ml-1.5 -translate-y-1/2",
+} as const;
 
-/** Light tooltip. The app is wrapped once in <TooltipProvider> (components/providers.tsx). */
-export function Tooltip({ content, children, side = "top", className }: { content: React.ReactNode; children: React.ReactNode; side?: "top" | "right" | "bottom" | "left"; className?: string }) {
+/**
+ * Lightweight CSS tooltip: shows on hover and keyboard focus, wired with aria-describedby.
+ * No positioning engine, so it costs nothing on page load.
+ */
+export function Tooltip({ content, children, side = "bottom", className }: { content: React.ReactNode; children: React.ReactElement<{ "aria-describedby"?: string }>; side?: keyof typeof SIDE; className?: string }) {
+  const id = React.useId();
   return (
-    <T.Root>
-      <T.Trigger asChild>{children}</T.Trigger>
-      <T.Portal>
-        <T.Content side={side} sideOffset={6} className={cn("z-[60] max-w-64 rounded-lg border border-line bg-white px-2.5 py-1.5 text-caption text-ink shadow-overlay data-[state=delayed-open]:animate-fade-in", className)}>
-          {content}
-        </T.Content>
-      </T.Portal>
-    </T.Root>
+    <span className="group/tip relative inline-flex">
+      {React.cloneElement(children, { "aria-describedby": id })}
+      <span
+        role="tooltip"
+        id={id}
+        className={cn(
+          "pointer-events-none invisible absolute z-[60] w-max max-w-64 rounded-lg border border-line bg-white px-2.5 py-1.5 text-caption text-ink opacity-0 shadow-overlay transition-opacity duration-150 group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-hover/tip:visible group-hover/tip:opacity-100",
+          SIDE[side],
+          className,
+        )}
+      >
+        {content}
+      </span>
+    </span>
   );
 }

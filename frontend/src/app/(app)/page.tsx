@@ -47,16 +47,7 @@ export default function Dashboard() {
         <Button asChild><Link href="/screen"><ScanEye /> New screening</Link></Button>
       </PageHeader>
 
-      {hydrated && stats.pending > 0 && (
-        <Link href="/review" className="group mb-6 flex items-center gap-4 rounded-xl border-2 border-defer-border bg-defer-bg p-4 text-defer-fg transition-shadow hover:shadow-defer">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-defer text-white" aria-hidden><TriangleAlert className="size-5" /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-section font-bold">{stats.pending} deferred {stats.pending === 1 ? "case needs" : "cases need"} a specialist</span>
-            <span className="block text-body">The model was not confident enough to grade these. No referral decision until a human grades them.</span>
-          </span>
-          <span className="hidden items-center gap-1 text-label font-semibold sm:inline-flex">Open review queue <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden /></span>
-        </Link>
-      )}
+      <DeferAlert hydrated={hydrated} pending={stats.pending} />
 
       <section aria-label="Key figures" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi loading={!hydrated} icon={ScanEye} label="Screenings" value={stats.total} caption={`${pct(stats.meanConfidence)} mean confidence`} />
@@ -86,8 +77,8 @@ export default function Dashboard() {
           />
         </div>
 
-        <div aria-hidden className="hidden grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px] gap-4 border-b border-line bg-paper px-4 py-2 text-caption font-medium text-subtle md:grid">
-          <span>Screening</span><span>Time</span><span>AI result</span><span>Confidence</span><span>Fused risk</span><span>Next step</span><span />
+        <div aria-hidden className="hidden grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_1.4fr_20px] gap-4 border-b border-line bg-paper px-4 py-2 text-caption font-medium text-subtle md:grid lg:grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px]">
+          <span>Screening</span><span className="hidden lg:block">Time</span><span>AI result</span><span className="hidden lg:block">Confidence</span><span>Fused risk</span><span>Next step</span><span />
         </div>
 
         {!hydrated ? (
@@ -111,6 +102,32 @@ export default function Dashboard() {
   );
 }
 
+/** Always occupies the same slot (skeleton → alert or all-clear), so the page never jumps on load. */
+function DeferAlert({ hydrated, pending }: { hydrated: boolean; pending: number }) {
+  const slot = "mb-6 min-h-[124px] sm:min-h-[84px]";
+  if (!hydrated) return <Skeleton className={cn(slot, "rounded-xl")} />;
+  if (pending === 0)
+    return (
+      <div className={cn(slot, "flex items-center gap-4 rounded-xl border border-line bg-white p-4")}>
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sev-0-bg text-sev-0-fg" aria-hidden><ShieldCheck className="size-5" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-section text-ink">No deferred cases, all clear</span>
+          <span className="block text-body text-muted">Every screening has a confident AI grade or a specialist grade.</span>
+        </span>
+      </div>
+    );
+  return (
+    <Link href="/review" className={cn(slot, "group flex items-center gap-4 rounded-xl border-2 border-defer-border bg-defer-bg p-4 text-defer-fg transition-shadow hover:shadow-defer")}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-defer text-white" aria-hidden><TriangleAlert className="size-5" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-section font-bold">{pending} deferred {pending === 1 ? "case needs" : "cases need"} a specialist</span>
+        <span className="block text-body">The model was not confident enough to grade these. No referral decision until a human grades them.</span>
+      </span>
+      <span className="hidden items-center gap-1 text-label font-semibold sm:inline-flex">Open review queue <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden /></span>
+    </Link>
+  );
+}
+
 function Kpi({ icon: Icon, label, value, caption, loading }: { icon: React.ElementType; label: string; value: number; caption: string; loading: boolean }) {
   return (
     <Card className="p-4">
@@ -130,17 +147,17 @@ function Row({ s }: { s: ScreeningRecord }) {
   const o = outcomeOf(s);
   return (
     <li>
-      <Link href={`/result/${s.id}`} className={cn("group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-paper focus-visible:-outline-offset-2 active:bg-surface-2 md:grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px]", isPendingReview(s) && "bg-defer-tint hover:bg-defer-bg/60")}>
+      <Link href={`/result/${s.id}`} className={cn("group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-paper focus-visible:-outline-offset-2 active:bg-surface-2 md:grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_1.4fr_20px] lg:grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px]", isPendingReview(s) && "bg-defer-tint hover:bg-defer-bg/60")}>
         <span className="flex min-w-0 items-center gap-3">
           <FundusThumb src={s.image_url} className="size-10" />
           <span className="min-w-0">
             <span className="block truncate text-label font-semibold text-ink">{s.patient_ref}</span>
-            <span className="block font-mono text-caption text-subtle">{s.id}</span>
+            <span className="block text-caption text-subtle"><span className="font-mono">{s.id}</span><span className="hidden md:inline lg:hidden"> · {fmtDateTime(s.created_at)}</span></span>
           </span>
         </span>
-        <span className="hidden text-caption text-muted md:block">{fmtDateTime(s.created_at)}</span>
+        <span className="hidden text-caption text-muted lg:block">{fmtDateTime(s.created_at)}</span>
         <span className="justify-self-end md:justify-self-start">{defer ? <DeferBadge /> : <SeverityBadge severity={r.dr_grade.severity} />}</span>
-        <span className={cn("hidden text-label md:block", defer ? "font-semibold text-defer-fg" : "text-ink")}>{pct(r.uncertainty.confidence)}</span>
+        <span className={cn("hidden text-label lg:block", defer ? "font-semibold text-defer-fg" : "text-ink")}>{pct(r.uncertainty.confidence)}</span>
         <span className="hidden items-center gap-1.5 md:flex">
           <BandBadge band={r.risk.band} />
           {isImageOnly(s) && <span className="text-[10px] font-semibold uppercase tracking-wide text-subtle" title="No biomarkers: image-only">img</span>}
@@ -154,11 +171,11 @@ function Row({ s }: { s: ScreeningRecord }) {
 
 function RowSkeleton() {
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px]">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-4 border-b border-line px-4 py-3 last:border-0 md:grid-cols-[minmax(0,2fr)_1.3fr_1.2fr_1.4fr_20px] lg:grid-cols-[minmax(0,2.2fr)_1fr_1.3fr_0.8fr_1.1fr_1.3fr_20px]">
       <span className="flex items-center gap-3"><Skeleton className="size-10 rounded-lg" /><span className="space-y-1.5"><Skeleton className="h-3 w-28" /><Skeleton className="h-2.5 w-16" /></span></span>
-      <Skeleton className="hidden h-3 w-20 md:block" />
+      <Skeleton className="hidden h-3 w-20 lg:block" />
       <Skeleton className="h-5 w-24 rounded-full" />
-      <Skeleton className="hidden h-3 w-10 md:block" />
+      <Skeleton className="hidden h-3 w-10 lg:block" />
       <Skeleton className="hidden h-5 w-20 rounded-full md:block" />
       <Skeleton className="hidden h-3 w-24 md:block" />
       <span className="hidden md:block" />

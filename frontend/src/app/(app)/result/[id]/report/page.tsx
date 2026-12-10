@@ -89,7 +89,7 @@ export default function ReportPage() {
       <Card className="print-plain break-avoid">
         <CardContent className="grid gap-5 pt-5 sm:grid-cols-[132px_1fr]">
           <figure>
-            <FundusThumb src={rec.image_url} heatmap={r.heatmap} alt="Fundus photograph with Grad-CAM overlay" className="aspect-square w-full" />
+            <FundusThumb src={rec.image_url} heatmap={r.heatmap} alt="Fundus photograph with Grad-CAM overlay" className="aspect-square w-full" size={132} />
             <figcaption className="mt-1 text-center text-caption text-subtle">Grad-CAM overlay</figcaption>
           </figure>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-body md:grid-cols-3">

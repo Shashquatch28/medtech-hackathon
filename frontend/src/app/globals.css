@@ -13,7 +13,8 @@
 
 @theme {
   /* ---------- Type families (set by next/font in app/layout.tsx) ---------- */
-  --font-sans: var(--font-inter), var(--font-deva), ui-sans-serif, system-ui, sans-serif;
+  /* Devanagari is not in the default stack: it is only fetched where text is marked lang="hi" / "mr". */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
   --font-hindi: var(--font-deva), var(--font-inter), sans-serif;
 
@@ -80,7 +81,7 @@
   --color-line: #e2e8f0;
   --color-line-strong: #cbd5e1;
   --color-muted: #475569;  /* 7.6:1 */
-  --color-subtle: #64748b; /* 4.8:1, smallest text allowed */
+  --color-subtle: #5f6c80; /* ≥ 4.56:1 on every surface incl. surface-3: smallest text allowed */
   --color-faint: #94a3b8;  /* decorative only, never text */
 
   /* ---------- Dark reading-room viewer (the only dark surface) ---------- */
@@ -141,16 +142,16 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-scan: scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-skeleton: skeleton 1.6s ease-in-out infinite;
   --animate-fade-in: fade-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes scan {
     0% { transform: translateY(-100%); }
     100% { transform: translateY(250%); }
   }
-  @keyframes shimmer {
-    0% { background-position: -480px 0; }
-    100% { background-position: 480px 0; }
+  @keyframes skeleton {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
   }
   @keyframes fade-in {
     from { opacity: 0; }
@@ -209,11 +210,11 @@
    ========================================================================== */
 @utility num { font-variant-numeric: tabular-nums; }
 
-/* Skeleton placeholder: soft shimmer, no spinner-only states */
+/* Skeleton placeholder (no spinner-only states). Pulses opacity, which the compositor
+   handles without repainting, so many skeletons stay smooth on low-end phones. */
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-surface-2) 0, var(--color-surface-3) 40%, var(--color-surface-2) 80%);
-  background-size: 960px 100%;
-  animation: var(--animate-shimmer);
+  background: var(--color-surface-3);
+  animation: var(--animate-skeleton);
   border-radius: var(--radius-md);
 }
 
@@ -225,6 +226,29 @@
 @utility no-spin {
   -moz-appearance: textfield;
   &::-webkit-outer-spin-button, &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+/* ==========================================================================
+   Landing page lens (components/marketing/gradcam-lens.tsx)
+   Pointer moves write --lens-x/--lens-y directly (no React renders); registered
+   properties let the lens glide back to its rest point in 250 ms.
+   ========================================================================== */
+@property --lens-x { syntax: "<percentage>"; inherits: true; initial-value: 49%; }
+@property --lens-y { syntax: "<percentage>"; inherits: true; initial-value: 48%; }
+.lens {
+  --lens-r: 88px;
+  transition: --lens-x 250ms var(--ease-clinical), --lens-y 250ms var(--ease-clinical);
+}
+.lens[data-tracking="true"] { transition: none; }
+.lens-heat {
+  -webkit-mask-image: radial-gradient(circle var(--lens-r) at var(--lens-x) var(--lens-y), #000 calc(var(--lens-r) * 0.9), transparent var(--lens-r));
+  mask-image: radial-gradient(circle var(--lens-r) at var(--lens-x) var(--lens-y), #000 calc(var(--lens-r) * 0.9), transparent var(--lens-r));
+}
+.lens-ring {
+  width: calc(var(--lens-r) * 2);
+  height: calc(var(--lens-r) * 2);
+  left: calc(var(--lens-x) - var(--lens-r));
+  top: calc(var(--lens-y) - var(--lens-r));
 }
 
 /* ==========================================================================

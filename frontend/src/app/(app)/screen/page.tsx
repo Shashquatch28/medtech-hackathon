@@ -8,7 +8,7 @@ import { Field, Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { LoadingLabel, Skeleton, SkeletonText } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/shell/page-header";
-import { ScanSweep } from "@/components/clinical/heatmap-viewer";
+import { FundusImage, ScanSweep } from "@/components/clinical/heatmap-viewer";
 import { BiomarkerForm, emptyForm, sampleForm, toBiomarkers, type FormState } from "./_components/biomarker-form";
 import { SAMPLES } from "@/config/nav";
 import { api } from "@/lib/api";
@@ -113,7 +113,7 @@ function NewScreening() {
     <>
       <PageHeader eyebrow="New screening" title="Capture and patient details" desc="Add a fundus photo from the ESP32 IR camera or any upload. It is checked for quality before anything is graded. Biomarkers are optional; without them the risk is image-only." />
 
-      <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr] [&>*]:min-w-0">
         {/* ---------------- Image + quality gate (feature 5) ---------------- */}
         <div className="space-y-4">
           <Card>
@@ -155,8 +155,7 @@ function NewScreening() {
                     return (
                       <button key={s.file} type="button" onClick={() => pickSample(s.file)} aria-pressed={on}
                         className={cn("group overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-150 hover:border-teal-600 hover:shadow-lift active:shadow-none", on ? "border-teal-700 ring-2 ring-teal-700/20" : "border-line")}>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/samples/${s.file}`} alt="" className="aspect-[3/2] w-full bg-viewer object-cover" />
+                        <span className="relative block aspect-[3/2] w-full bg-viewer"><FundusImage src={`/samples/${s.file}`} sizes="(max-width: 640px) 45vw, 160px" className="object-cover" /></span>
                         <span className="block px-2.5 py-2"><span className="block text-label font-semibold text-ink">{s.label}</span><span className="block text-caption text-subtle">{s.hint}</span></span>
                       </button>
                     );
@@ -185,7 +184,7 @@ function NewScreening() {
       </div>
 
       {/* ---------------- Submit bar: the single primary action ---------------- */}
-      <div className="sticky bottom-16 z-20 mt-5 rounded-xl border border-line bg-white/95 px-4 py-3 shadow-overlay backdrop-blur lg:bottom-4">
+      <div className="sticky bottom-16 z-20 mt-5 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay lg:bottom-4">
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-caption text-muted" aria-live="polite">
             {!gradable ? (
