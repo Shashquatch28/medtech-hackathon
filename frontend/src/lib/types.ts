@@ -43,6 +43,8 @@ export interface ShapItem {
 
 export interface AnalyzeResponse {
   screening_id: string;
+  /** Sent by the live service. "demo" means no trained model looked at the photo. */
+  mode?: "model" | "demo";
   dr_grade: { referable: boolean; severity: Severity; probability: number };
   uncertainty: { confidence: number; defer: boolean; reason: string };
   heatmap: string; // base64 PNG (with or without data: prefix)
@@ -52,6 +54,7 @@ export interface AnalyzeResponse {
     image_prob: number;
     /** null / missing → biomarkers absent, image-only fallback (feature 3 graceful degradation) */
     biomarker_prob: number | null;
+    biomarker_model?: "placeholder" | "trained" | null;
   };
   explanations: {
     lesions: { type: string; confidence: number }[];

@@ -46,7 +46,8 @@ export function Meter({ label, value, warn }: { label: string; value: number; wa
 export function ShapList({ items, biomarkers, compact }: { items: AnalyzeResponse["explanations"]["shap"]; biomarkers: Biomarkers; compact?: boolean }) {
   if (!items.length)
     return <p className="flex items-center gap-2 rounded-md bg-surface-2 p-3 text-xs text-muted"><Info className="size-4" /> No biomarkers entered, so there are no factor explanations. Risk is image-only.</p>;
-  const max = Math.max(...items.map((i) => i.contribution));
+  // The service sends signed values (negative lowers risk); direction carries the sign here.
+  const max = Math.max(...items.map((i) => Math.abs(i.contribution)), 0.01);
   return (
     <ol className="space-y-2.5">
       {items.map((s, i) => {
@@ -64,9 +65,9 @@ export function ShapList({ items, biomarkers, compact }: { items: AnalyzeRespons
               {!compact && (
                 <div className="mt-1 flex items-center gap-2 pl-6.5">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full" style={{ width: `${(s.contribution / max) * 100}%`, background: up ? "var(--color-sev-4)" : "var(--color-sev-0)" }} />
+                    <div className="h-full rounded-full" style={{ width: `${(Math.abs(s.contribution) / max) * 100}%`, background: up ? "var(--color-sev-4)" : "var(--color-sev-0)" }} />
                   </div>
-                  <span className="w-12 text-right text-[11px] text-subtle num">{up ? "+" : "−"}{s.contribution.toFixed(2)}</span>
+                  <span className="w-12 text-right text-[11px] text-subtle num">{up ? "+" : "−"}{Math.abs(s.contribution).toFixed(2)}</span>
                 </div>
               )}
             </div>
@@ -78,19 +79,20 @@ export function ShapList({ items, biomarkers, compact }: { items: AnalyzeRespons
 }
 
 export function LesionList({ lesions }: { lesions: AnalyzeResponse["explanations"]["lesions"] }) {
-  if (!lesions.length) return <p className="rounded-md bg-sev-0-bg p-3 text-xs text-sev-0-fg">No lesions called out. The heatmap shows no strong focus.</p>;
+  if (!lesions.length)
+    return <p className="rounded-md bg-surface-2 p-3 text-xs text-muted">Nothing called out. The heatmap shows no strong focus.</p>;
   return (
     <ul className="divide-y divide-line">
-      {lesions.map((l) => {
+      {lesions.map((l, i) => {
         const m = lesionMeta(l.type);
         return (
-          <li key={l.type} className="flex items-center gap-3 py-2.5">
+          <li key={`${l.type}-${i}`} className="flex items-center gap-3 py-2.5">
             <span className="size-3 shrink-0 rounded-full ring-2 ring-white" style={{ background: m.color, boxShadow: `0 0 0 1px ${m.color}` }} />
             <div className="min-w-0 flex-1">
               <div className="text-[13px] font-semibold">{m.label}</div>
               <div className="text-xs text-subtle">{m.plain}</div>
             </div>
-            <span className="text-xs font-semibold num">{pct(l.confidence)}</span>
+            {l.type !== "attention_region" && <span className="text-xs font-semibold num">{pct(l.confidence)}</span>}
           </li>
         );
       })}

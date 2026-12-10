@@ -2,8 +2,8 @@
 
 import base64
 import binascii
-import itertools
 import threading
+import uuid
 from collections import OrderedDict
 from datetime import datetime, timezone
 
@@ -70,7 +70,6 @@ class Screenings:
         self.risk_model = risk_model
         self.fusion = fusion
         self._records: OrderedDict[str, schemas.ScreeningDetail] = OrderedDict()
-        self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
     def analyze(self, request: schemas.AnalyzeRequest) -> schemas.AnalyzeResponse:
@@ -107,8 +106,9 @@ class Screenings:
             factors = self.risk_model.explain(values)
         fused = self.fusion.fuse(probability, biomarker_prob)
 
-        with self._lock:
-            screening_id = f"scr_{next(self._ids):03d}"
+        # Random, not sequential: the browser keeps history across server restarts, and a
+        # reused id would show one patient's what-if or report under another's record.
+        screening_id = f"scr_{uuid.uuid4().hex[:8]}"
         response = schemas.AnalyzeResponse(
             screening_id=screening_id,
             mode=self.predictor.mode,

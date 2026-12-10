@@ -40,6 +40,16 @@ export default function ResultLayout({ children }: { children: React.ReactNode }
           ))}
         </nav>
       </div>
+      {rec.result.mode === "demo" && (
+        <p role="alert" className="mb-5 rounded-lg border-2 border-dashed border-ink bg-white p-3 font-bold">
+          Demo result. No trained model looked at this photo, so do not act on anything below.
+        </p>
+      )}
+      {rec.result.risk.biomarker_model === "placeholder" && (
+        <p className="mb-5 rounded-lg border border-dashed border-ink bg-white p-3 text-sm font-semibold">
+          The biomarker model is an untrained placeholder. Biomarker risk, factor and what-if numbers are illustrative only.
+        </p>
+      )}
       {children}
     </>
   );

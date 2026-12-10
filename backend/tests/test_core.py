@@ -1,4 +1,5 @@
 import base64
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -39,6 +40,8 @@ def test_quality_accepts_a_sharp_fundus(fundus):
         (lambda i: np.where(i > 0, 255, 0).astype(np.uint8), "overexposed"),
         (lambda i: i[:, :, ::-1].copy(), "not_fundus_like"),
         (lambda i: np.zeros_like(i), "no_retina_detected"),
+        (lambda i: i * (np.arange(i.shape[1])[None, :, None] > i.shape[1] // 2).astype(np.uint8),
+         "field_of_view"),
     ],
 )
 def test_quality_flags_damage(fundus, damage, issue):
@@ -141,3 +144,20 @@ def test_fusion_fit_and_reload(tmp_path):
 
 def test_png_round_trip(fundus):
     assert (decode_image(png_bytes(fundus)) == fundus).all()
+
+
+SAMPLES = Path(__file__).resolve().parents[2] / "frontend" / "public" / "samples"
+
+
+@pytest.mark.parametrize(
+    "name, gradable",
+    [
+        ("sample-npdr.jpg", True),
+        ("sample-uncertain.jpg", True),
+        ("sample-clean-retina.jpg", True),
+        ("sample-blurry-dark.jpg", False),
+    ],
+)
+def test_quality_on_the_web_app_sample_photos(name, gradable):
+    result = assess(decode_image((SAMPLES / name).read_bytes()))
+    assert result.gradable is gradable, result.issues

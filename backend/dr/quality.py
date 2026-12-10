@@ -1,7 +1,7 @@
 """Heuristic image-quality gate (feature 5).
 
-The thresholds are starting values chosen on synthetic images. Tune them on real
-captures with `scripts/calibrate_quality.py` before trusting the gate.
+The thresholds are starting values from drawn images and four sample photos. Tune them on
+real captures with `scripts/calibrate_quality.py` before trusting the gate.
 """
 
 from dataclasses import dataclass
@@ -16,7 +16,9 @@ ANALYSIS_SIZE = 512
 
 @dataclass(frozen=True)
 class Thresholds:
-    min_sharpness: float = 8.0  # Laplacian variance of the green channel
+    # Laplacian variance of the green channel. The bundled sample photos measure 6-22 when
+    # sharp and 0.9 when blurred.
+    min_sharpness: float = 3.0
     min_brightness: float = 40.0
     max_brightness: float = 190.0
     max_saturated_fraction: float = 0.15
@@ -100,11 +102,13 @@ def assess(rgb: np.ndarray, thresholds: Thresholds = Thresholds()) -> QualityRes
                 _score_below(m["saturated"], t.max_saturated_fraction, 1.0),
             ),
         ),
-        ("incomplete_field", m["fill"] < t.min_fill, _score_above(m["fill"], t.min_fill)),
         (
-            "small_field_of_view",
-            m["coverage"] < t.min_coverage,
-            _score_above(m["coverage"], t.min_coverage),
+            "field_of_view",
+            m["fill"] < t.min_fill or m["coverage"] < t.min_coverage,
+            min(
+                _score_above(m["fill"], t.min_fill),
+                _score_above(m["coverage"], t.min_coverage),
+            ),
         ),
         (
             "not_fundus_like",

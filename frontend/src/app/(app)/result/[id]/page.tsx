@@ -41,7 +41,10 @@ export default function ResultPage() {
               <CardContent><ShapList items={r.explanations.shap} biomarkers={rec.biomarkers} /></CardContent>
             </Card>
             <Card>
-              <CardHeader><div><CardTitle>Lesions found</CardTitle><CardDescription>Named callouts from the heatmap peaks</CardDescription></div></CardHeader>
+              <CardHeader><div>
+                <CardTitle>{r.mode ? "Where the model looked" : "Lesions found"}</CardTitle>
+                <CardDescription>{r.mode ? "Heatmap peaks. Lesion types are not identified." : "Named callouts from the heatmap peaks"}</CardDescription>
+              </div></CardHeader>
               <CardContent><LesionList lesions={r.explanations.lesions} /></CardContent>
             </Card>
           </div>

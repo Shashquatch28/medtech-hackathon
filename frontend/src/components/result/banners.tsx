@@ -18,7 +18,8 @@ export function DeferBanner({ r, reviewed }: { r: AnalyzeResponse; reviewed?: bo
           <h2 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Low confidence — route to specialist</h2>
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed">
             {DEFER_REASON[r.uncertainty.reason] ?? r.uncertainty.reason ?? "The model abstained."} Model confidence is{" "}
-            <b className="num">{pct(r.uncertainty.confidence)}</b>, below the safe threshold. A specialist must grade this image before any referral decision.
+            <b className="num">{pct(r.uncertainty.confidence)}</b>
+            {r.uncertainty.reason === "low_model_confidence" ? ", below the safe threshold" : ""}. A specialist must grade this image before any referral decision.
           </p>
         </div>
         <div className="flex flex-col gap-2">

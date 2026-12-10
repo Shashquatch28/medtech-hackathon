@@ -7,7 +7,8 @@ A screening aid, not a diagnostic device.
 
 ## Setup
 
-Python 3.12 and Node 22.
+Python 3.12 and Node 22. The web app is in `frontend/` (Next.js, see its [README](frontend/README.md))
+and the ML code and API are in `backend/`.
 
 ```powershell
 cd backend
@@ -25,15 +26,15 @@ npm install
 
 ## Run
 
-UI only, on sample data:
+UI only, on its built-in sample data:
 
 ```powershell
 cd frontend
-npm run dev:mock
+npm run dev
 ```
 
 Full stack. Without a trained model, `DR_DEMO_MODE=1` makes the API return fake image
-results that are labelled "demo" everywhere:
+results that are labelled "demo" on every result and report:
 
 ```powershell
 cd backend
@@ -43,10 +44,15 @@ $env:DR_DEMO_MODE = "1"
 
 ```powershell
 cd frontend
+$env:NEXT_PUBLIC_API_BASE = "http://localhost:8765"
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:3000. To avoid setting the variable each time, put
+`NEXT_PUBLIC_API_BASE=http://localhost:8765` in `frontend/.env.local`.
+
+The API accepts browser requests from port 3000 on this computer. To open the app from a
+phone or another host, add that address to `DR_CORS_ORIGINS`.
 
 ## Train
 
@@ -100,7 +106,9 @@ npm run build
 
 ## Additions to the blueprint contract
 
-- `GET /api/health`, `GET /api/screenings`, `GET /api/screenings/{id}` for the history and review pages.
+- `GET /api/health`, `GET /api/screenings`, `GET /api/screenings/{id}`. The web app does not use
+  these yet: it keeps its own history in the browser.
+- `screening_id` is random (`scr_1a2b3c4d`), so an id is never reused after a restart.
 - Response fields: `mode`, `dr_grade.threshold`, `risk.image_only`, `risk.biomarker_model`,
   `risk.fusion_fitted`; each lesion carries `x`, `y` as fractions of the photo.
 - `/api/analyze` answers 422 for an ungradable photo and 503 when no model is loaded.

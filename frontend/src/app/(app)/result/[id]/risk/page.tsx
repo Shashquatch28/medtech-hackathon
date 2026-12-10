@@ -32,6 +32,9 @@ export default function WhatIfPage() {
   const [res, setRes] = useState<WhatIfResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const seq = useRef(0);
+  const [error, setError] = useState<string | null>(null);
+  // The live service only adjusts readings that were measured: there is no baseline otherwise.
+  const adjustable = (key: keyof Mod) => api.mode === "mock" || b[key] !== undefined;
 
   const changed = SLIDERS.filter((s) => vals[s.key] !== baseline[s.key]);
   useEffect(() => {
@@ -39,11 +42,17 @@ export default function WhatIfPage() {
     if (!changed.length) { setRes(null); return; }
     const n = ++seq.current;
     setLoading(true);
+    setError(null);
     const t = setTimeout(async () => {
       const modified = Object.fromEntries(changed.map((s) => [s.key, vals[s.key]]));
       try {
         const r = await api.whatIf({ screening_id: rec.id, modified });
         if (n === seq.current) setRes(r);
+      } catch (e) {
+        if (n === seq.current) {
+          setRes(null);
+          setError(e instanceof Error ? e.message : String(e));
+        }
       } finally {
         if (n === seq.current) setLoading(false);
       }
@@ -64,7 +73,7 @@ export default function WhatIfPage() {
         <CardHeader>
           <div><CardTitle>What if…</CardTitle><CardDescription>Move a slider to see how the fused risk changes. Only factors the patient can change are adjustable.</CardDescription></div>
           <div className="flex gap-1">
-            <Button variant="outline" size="sm" onClick={() => setVals(Object.fromEntries(SLIDERS.map((s) => [s.key, s.target])) as Mod)}><Target /> Typical targets</Button>
+            <Button variant="outline" size="sm" onClick={() => setVals(Object.fromEntries(SLIDERS.map((s) => [s.key, adjustable(s.key) ? s.target : baseline[s.key]])) as Mod)}><Target /> Typical targets</Button>
             <Button variant="ghost" size="sm" onClick={() => setVals(baseline)} disabled={!changed.length}><RotateCcw /> Reset</Button>
           </div>
         </CardHeader>
@@ -80,14 +89,14 @@ export default function WhatIfPage() {
             return (
               <div key={s.key}>
                 <div className="mb-2 flex items-baseline justify-between gap-3">
-                  <div className="text-sm font-semibold">{s.label} {!entered && <span className="ml-1 text-[11px] font-normal text-subtle">(not entered, starts at a typical value)</span>}</div>
+                  <div className="text-sm font-semibold">{s.label} {!entered && <span className="ml-1 text-[11px] font-normal text-subtle">{adjustable(s.key) ? "(not entered, starts at a typical value)" : "(not entered, so it cannot be adjusted)"}</span>}</div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-semibold tracking-tight num">{v}</span><span className="text-xs text-subtle">{s.unit}</span>
                     {d !== 0 && <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-bold num", d < 0 ? "bg-sev-0-bg text-sev-0-fg" : "bg-sev-4-bg text-sev-4-fg")}>{d > 0 ? "+" : ""}{d}</span>}
                   </div>
                 </div>
                 <div className="relative">
-                  <Slider value={[v]} min={s.min} max={s.max} step={s.step} onValueChange={([x]) => setVals((p) => ({ ...p, [s.key]: x }))} aria-label={s.label} />
+                  <Slider value={[v]} min={s.min} max={s.max} step={s.step} onValueChange={([x]) => setVals((p) => ({ ...p, [s.key]: x }))} aria-label={s.label} disabled={!adjustable(s.key)} />
                   <span className="pointer-events-none absolute -bottom-4 h-3 w-px bg-ink/40" style={{ left: `${((b0 - s.min) / (s.max - s.min)) * 100}%` }} title="Baseline" />
                 </div>
                 <div className="mt-3 flex justify-between text-[10px] text-subtle num"><span>{s.min}</span><span>baseline {b0}</span><span>{s.max}</span></div>
@@ -109,6 +118,7 @@ export default function WhatIfPage() {
             {loading && <Loader2 className="size-4 animate-spin text-teal-600" />}
           </CardHeader>
           <CardContent>
+            {error && <p role="alert" className="mb-3 rounded-md bg-sev-4-bg p-3 text-sm text-sev-4-fg">{error}</p>}
             <div className="flex justify-center"><RiskGauge score={score} band={band} baseline={changed.length ? base.fused_score : undefined} /></div>
             <AnimatePresence mode="wait">
               <motion.div key={delta.toFixed(2)} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={cn("mx-auto mt-3 flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold num", delta < 0 ? "bg-sev-0-bg text-sev-0-fg" : delta > 0 ? "bg-sev-4-bg text-sev-4-fg" : "bg-surface-2 text-muted")}>

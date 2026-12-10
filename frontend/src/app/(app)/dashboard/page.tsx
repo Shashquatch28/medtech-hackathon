@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { SeverityBadge, BandBadge } from "@/components/clinical/severity";
+import { api } from "@/lib/api";
 import { useScreenings, screeningStore } from "@/lib/store";
 import { fmtDateTime, pct } from "@/lib/clinical";
 import { cn } from "@/lib/utils";
@@ -19,7 +20,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader eyebrow="Dashboard" title="Screenings" desc="Every screening, newest first. Deferred cases wait for a specialist in the review queue.">
-        <Button variant="ghost" size="sm" onClick={() => screeningStore.reset()} title="Restore the placeholder demo data"><RotateCcw /> Reset demo</Button>
+        {api.mode === "mock" && <Button variant="ghost" size="sm" onClick={() => screeningStore.reset()} title="Restore the placeholder demo data"><RotateCcw /> Reset demo</Button>}
         <Button asChild size="lg"><Link href="/screen"><ScanEye /> New screening</Link></Button>
       </PageHeader>
 

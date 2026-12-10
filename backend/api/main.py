@@ -6,7 +6,7 @@ Environment:
   DR_DEMO_MODE    1 = serve clearly labelled fake image results when there is no model
   DR_DEVICE       cpu | xpu | cuda (default: best available)
   DR_MC_PASSES    MC-dropout passes (default 25)
-  DR_CORS_ORIGINS comma-separated (default http://localhost:5173)
+  DR_CORS_ORIGINS comma-separated (default port 3000 on localhost and 127.0.0.1)
 """
 
 import logging
@@ -49,7 +49,7 @@ def create_app(service: Screenings | None = None) -> FastAPI:
     service = service or service_from_env()
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=os.getenv("DR_CORS_ORIGINS", "http://localhost:5173").split(","),
+        allow_origins=os.getenv("DR_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(","),
         allow_methods=["GET", "POST"],
         allow_headers=["content-type"],
     )
