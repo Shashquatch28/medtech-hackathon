@@ -9,6 +9,7 @@ import { RiskGauge } from "@/components/clinical/risk-gauge";
 import { SeverityBadge } from "@/components/clinical/severity";
 import { DeferBanner, DecisionBanner } from "@/components/result/banners";
 import { GradeCard, ShapList, LesionList, Meter } from "@/components/result/panels";
+import { DrRajCard } from "@/components/explainer/dr-raj";
 import { useScreening } from "@/lib/store";
 import { BAND, FACTOR, factorValue, pct } from "@/lib/clinical";
 
@@ -72,6 +73,8 @@ export default function ResultPage() {
               </Link>
             </CardContent>
           </Card>
+
+          <DrRajCard rec={rec} />
 
           <Card>
             <PanelTitle icon={ScanEye} title="Inputs" desc="What this result was based on" tone="neutral" />

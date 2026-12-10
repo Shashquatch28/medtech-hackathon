@@ -160,7 +160,8 @@
 }
 
 /* Keyframes used through arbitrary animate-[name_…] utilities (always emitted) */
-@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, 6px) scale(0.985); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+/* Only transform here: centring uses the separate `translate` property (Tailwind v4), so they compose. */
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
 @keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
 @keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
 

@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { Logo } from "@/components/brand/logo";
 import { BandBadge, DeferBadge, SeverityBadge } from "@/components/clinical/severity";
 import { FundusThumb } from "@/components/clinical/heatmap-viewer";
+import { DrRajButton } from "@/components/explainer/dr-raj";
 import { api } from "@/lib/api";
 import { useScreening } from "@/lib/store";
 import { REFERRAL, fmtDateTime, pct } from "@/lib/clinical";
@@ -57,7 +58,8 @@ export default function ReportPage() {
           <span className="flex items-center gap-1.5 text-label font-medium text-muted"><Languages className="size-4" aria-hidden /> Language</span>
           <Segmented label="Report language" value={lang} onChange={setLang} options={LANGS.map((l) => ({ value: l.value, label: <span lang={l.value}>{l.label}</span>, ariaLabel: l.aria }))} />
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2">
+          <DrRajButton rec={rec} language={lang} />
           <Button onClick={() => window.print()} disabled={!rep}><Printer /> Print or save PDF</Button>
         </div>
       </div>

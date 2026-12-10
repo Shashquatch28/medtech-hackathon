@@ -11,7 +11,8 @@
     "assets": "python3 scripts/generate-assets.py",
     "qa:sweep": "node scripts/qa/sweep.mjs",
     "qa:interactions": "node scripts/qa/interactions.mjs",
-    "qa:e2e": "node scripts/qa/e2e.mjs"
+    "qa:e2e": "node scripts/qa/e2e.mjs",
+    "tavus:create-dr-raj": "node --env-file-if-exists=.env.local scripts/tavus/create-dr-raj.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
