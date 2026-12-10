@@ -1,0 +1,84 @@
+"""Train the biomarker risk model (XGBoost) from any tabular DR dataset.
+
+Rename the dataset's columns to the biomarker field names (or pass --rename);
+absent fields are treated as missing, which XGBoost handles natively.
+
+    python scripts/train_risk.py --csv ../data/risk.csv --label retinopathy \
+        --rename "{\"HbA1c\": \"hba1c\", \"SBP\": \"systolic_bp\"}"
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import StratifiedKFold
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from dr.tabular import FEATURES, encode  # noqa: E402
+
+PARAMS = {
+    "objective": "binary:logistic",
+    "eval_metric": "auc",
+    "max_depth": 3,
+    "eta": 0.03,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+}
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    p.add_argument("--csv", type=Path, required=True)
+    p.add_argument("--label", required=True, help="column with 0/1 DR outcome")
+    p.add_argument("--rename", default="{}", help="JSON object: dataset column -> field name")
+    p.add_argument("--rounds", type=int, default=300)
+    p.add_argument("--out-dir", type=Path, default=Path("checkpoints"))
+    args = p.parse_args()
+
+    table = pd.read_csv(args.csv).rename(columns=json.loads(args.rename))
+    table = table.dropna(subset=[args.label])
+    present = [f for f in FEATURES if f in table.columns]
+    if not present:
+        raise SystemExit(f"no biomarker columns found; expected some of {FEATURES}")
+    x = np.array(
+        [
+            [encode(None if pd.isna(row.get(f)) else row.get(f)) for f in FEATURES]
+            for row in table.to_dict("records")
+        ],
+        dtype=np.float32,
+    )
+    y = table[args.label].astype(int).to_numpy()
+    if set(np.unique(y)) != {0, 1}:
+        raise SystemExit("--label must contain both 0 and 1 and nothing else")
+
+    def matrix(rows, labels):
+        return xgb.DMatrix(x[rows], label=labels, feature_names=FEATURES)
+
+    scores = []
+    for train, test in StratifiedKFold(5, shuffle=True, random_state=42).split(x, y):
+        booster = xgb.train(PARAMS, matrix(train, y[train]), args.rounds)
+        scores.append(roc_auc_score(y[test], booster.predict(matrix(test, y[test]))))
+
+    booster = xgb.train(PARAMS, matrix(np.arange(len(y)), y), args.rounds)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    booster.save_model(str(args.out_dir / "risk.json"))
+    meta = {
+        "features": FEATURES,
+        "features_present": present,
+        "n": int(len(y)),
+        "cv_auroc_mean": float(np.mean(scores)),
+        "cv_auroc_std": float(np.std(scores)),
+    }
+    (args.out_dir / "risk_meta.json").write_text(json.dumps(meta, indent=2))
+    print(json.dumps(meta, indent=2))
+
+
+if __name__ == "__main__":
+    main()
