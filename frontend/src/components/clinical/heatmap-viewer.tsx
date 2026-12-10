@@ -8,20 +8,47 @@ import { Slider } from "@/components/ui/slider";
 import { asImageSrc } from "@/lib/clinical";
 import { cn } from "@/lib/utils";
 
-function ZoomControls() {
-  const { zoomIn, zoomOut, resetTransform } = useControls();
-  const b = "grid size-8 place-items-center rounded-md bg-viewer-surface/90 text-viewer-text ring-1 ring-viewer-line hover:bg-viewer-line cursor-pointer";
+/** The one motion effect allowed in clinical screens: a slow sweep while an image is analysed. */
+export function ScanSweep({ className }: { className?: string }) {
   return (
-    <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
-      <button className={b} onClick={() => zoomIn()} aria-label="Zoom in"><ZoomIn className="size-4" /></button>
-      <button className={b} onClick={() => zoomOut()} aria-label="Zoom out"><ZoomOut className="size-4" /></button>
-      <button className={b} onClick={() => resetTransform()} aria-label="Reset zoom"><Maximize className="size-4" /></button>
+    <div aria-hidden className={cn("pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden", className)}>
+      <div className="h-2/5 w-full animate-scan bg-gradient-to-b from-transparent via-teal-300/25 to-transparent">
+        <div className="relative top-1/2 h-px bg-teal-200/70" />
+      </div>
     </div>
   );
 }
 
-/** Feature 2: Grad-CAM heatmap over the original, with on/off + opacity, zoom/pan and a split compare. */
-export function HeatmapViewer({ image, heatmap, dimmed = false }: { image: string; heatmap: string; dimmed?: boolean }) {
+/** Small fundus thumbnail with an optional heatmap tint (dashboard rows, review list). */
+export function FundusThumb({ src, heatmap, alt = "", className }: { src: string; heatmap?: string; alt?: string; className?: string }) {
+  return (
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-lg bg-viewer", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className="size-full object-cover" loading="lazy" decoding="async" />
+      {heatmap && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={asImageSrc(heatmap)} alt="" className="absolute inset-0 size-full object-cover opacity-45 mix-blend-screen" loading="lazy" decoding="async" />
+      )}
+    </span>
+  );
+}
+
+const ctrl = "grid size-8 place-items-center rounded-lg bg-viewer-surface/90 text-viewer-text ring-1 ring-viewer-line transition-colors hover:bg-viewer-line active:bg-viewer focus-visible:outline-teal-300";
+
+function ZoomControls() {
+  const { zoomIn, zoomOut, resetTransform } = useControls();
+  return (
+    <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
+      <button type="button" className={ctrl} onClick={() => zoomIn()} aria-label="Zoom in"><ZoomIn className="size-4" /></button>
+      <button type="button" className={ctrl} onClick={() => zoomOut()} aria-label="Zoom out"><ZoomOut className="size-4" /></button>
+      <button type="button" className={ctrl} onClick={() => resetTransform()} aria-label="Reset zoom"><Maximize className="size-4" /></button>
+    </div>
+  );
+}
+
+/** Feature 2: Grad-CAM heatmap over the original, with on/off + opacity, zoom/pan and a split compare.
+ *  The only dark surface in the app (reading-room viewer). */
+export function HeatmapViewer({ image, heatmap, analysing = false }: { image: string; heatmap: string; analysing?: boolean }) {
   const [show, setShow] = useState(true);
   const [opacity, setOpacity] = useState(60);
   const [split, setSplit] = useState(false);
@@ -33,13 +60,13 @@ export function HeatmapViewer({ image, heatmap, dimmed = false }: { image: strin
       <img src={image} alt="Fundus photograph" className="absolute inset-0 h-full w-full object-contain" draggable={false} />
       {withHeat && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={hm} alt="Grad-CAM heatmap" className="absolute inset-0 h-full w-full object-contain mix-blend-screen transition-opacity duration-200" style={{ opacity: opacity / 100 }} draggable={false} />
+        <img src={hm} alt="Grad-CAM heatmap overlay" className="absolute inset-0 h-full w-full object-contain mix-blend-screen transition-opacity duration-200" style={{ opacity: opacity / 100 }} draggable={false} />
       )}
     </div>
   );
 
   return (
-    <div className={cn("overflow-hidden rounded-lg border border-viewer-line bg-viewer text-viewer-text", dimmed && "opacity-90")}>
+    <figure className="break-avoid overflow-hidden rounded-card border border-viewer-line bg-viewer text-viewer-text" aria-label="Retina image viewer">
       <div className="relative">
         {split ? (
           <ReactCompareSlider itemOne={stack(false)} itemTwo={stack(true)} />
@@ -47,28 +74,31 @@ export function HeatmapViewer({ image, heatmap, dimmed = false }: { image: strin
           <TransformWrapper minScale={1} maxScale={6} wheel={{ step: 0.15 }}>
             <ZoomControls />
             <TransformComponent wrapperStyle={{ width: "100%" }} contentStyle={{ width: "100%" }}>
-              {stack(show)}
+              {stack(show && !analysing)}
             </TransformComponent>
           </TransformWrapper>
         )}
-        <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-black/55 px-2 py-1 text-[11px]">
-          <span className="h-2 w-16 rounded-full" style={{ background: "linear-gradient(90deg,#0080ff,#00ffc0,#ffe000,#ff3000)" }} />
-          <span>low → high model attention</span>
+        {analysing && <ScanSweep />}
+        <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-black/60 px-2 py-1 text-caption">
+          <span className="h-1.5 w-14 rounded-full" style={{ background: "linear-gradient(90deg,#0080ff,#00ffc0,#ffe000,#ff3000)" }} aria-hidden />
+          <span>Low → high model attention</span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-viewer-line bg-viewer-surface px-4 py-3 text-xs">
-        <label className="flex items-center gap-2 font-semibold"><Layers className="size-4 text-teal-500" /> Grad-CAM
-          <Switch checked={show} onCheckedChange={setShow} disabled={split} aria-label="Show heatmap" />
+      <figcaption className="no-print flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-viewer-line bg-viewer-surface px-4 py-2.5 text-caption">
+        <label className="flex items-center gap-2 font-medium">
+          <Layers className="size-4 text-teal-300" aria-hidden /> Grad-CAM
+          <Switch checked={show} onCheckedChange={setShow} disabled={split} aria-label="Show Grad-CAM heatmap" />
         </label>
-        <div className={cn("flex min-w-48 flex-1 items-center gap-3", (!show || split) && !split && "opacity-40")}>
-          <span className="text-viewer-text/70">Opacity</span>
+        <div className={cn("flex min-w-48 flex-1 items-center gap-3 transition-opacity", !show && !split && "opacity-45")}>
+          <span className="text-viewer-text/75">Opacity</span>
           <Slider value={[opacity]} min={0} max={100} step={5} onValueChange={([v]) => setOpacity(v)} disabled={!show && !split} className="max-w-56" aria-label="Heatmap opacity" />
-          <span className="w-9 text-right num">{opacity}%</span>
+          <span className="w-9 text-right">{opacity}%</span>
         </div>
-        <button onClick={() => setSplit((s) => !s)} className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-semibold ring-1 ring-viewer-line hover:bg-viewer-line cursor-pointer", split && "bg-teal-700 ring-teal-600")}>
-          <SplitSquareHorizontal className="size-4" /> {split ? "Exit compare" : "Compare original"}
+        <button type="button" onClick={() => setSplit((s) => !s)} aria-pressed={split}
+          className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-medium ring-1 ring-viewer-line transition-colors hover:bg-viewer-line focus-visible:outline-teal-300", split && "bg-teal-800 ring-teal-700 hover:bg-teal-700")}>
+          <SplitSquareHorizontal className="size-4" aria-hidden /> {split ? "Exit compare" : "Compare original"}
         </button>
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   );
 }

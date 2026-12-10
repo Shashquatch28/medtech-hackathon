@@ -1,29 +1,13 @@
 "use client";
 import * as React from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-type Option<T extends string> = { value: T; label: React.ReactNode };
+type Option<T extends string> = { value: T; label: React.ReactNode; ariaLabel?: string };
 
-/** Segmented control with a sliding thumb. Radiogroup semantics, arrow-key navigation. */
-export function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-  size = "md",
-  dark = false,
-  className,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: Option<T>[];
-  label: string;
-  size?: "sm" | "md";
-  dark?: boolean;
-  className?: string;
+/** Segmented control: radiogroup semantics, roving tab index, arrow-key navigation. */
+export function Segmented<T extends string>({ value, onChange, options, label, size = "md", className }: {
+  value: T; onChange: (v: T) => void; options: Option<T>[]; label: string; size?: "sm" | "md"; className?: string;
 }) {
-  const id = React.useId();
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
@@ -34,15 +18,7 @@ export function Segmented<T extends string>({
     refs.current[n]?.focus();
   };
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className={cn(
-        "relative inline-flex rounded-lg p-0.5",
-        dark ? "bg-white/8 ring-1 ring-white/12" : "bg-surface-2 ring-1 ring-inset ring-line",
-        className,
-      )}
-    >
+    <div role="radiogroup" aria-label={label} className={cn("inline-flex rounded-lg border border-line bg-surface-2 p-0.5", className)}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -52,22 +28,16 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={on}
+            aria-label={o.ariaLabel}
             tabIndex={on ? 0 : -1}
             onKeyDown={(e) => onKey(e, i)}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative z-0 flex-1 rounded-md font-semibold transition-colors",
-              size === "sm" ? "h-7 px-2.5 text-xs" : "h-8 px-3 text-[13px]",
-              on ? "text-ink" : dark ? "text-white/70 hover:text-white" : "text-muted hover:text-ink",
+              "flex-1 whitespace-nowrap rounded-md font-medium transition-[background-color,color,box-shadow] duration-150",
+              size === "sm" ? "h-7 px-2.5 text-caption" : "h-8 px-3 text-label",
+              on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink",
             )}
           >
-            {on && (
-              <motion.span
-                layoutId={`seg-${id}`}
-                className={cn("absolute inset-0 -z-10 rounded-md", dark ? "bg-white" : "bg-white shadow-sm ring-1 ring-line/60")}
-                transition={{ type: "spring", stiffness: 500, damping: 38 }}
-              />
-            )}
             {o.label}
           </button>
         );

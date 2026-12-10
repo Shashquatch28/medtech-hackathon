@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { ChevronLeft, FileSearch } from "lucide-react";
+import { ArrowLeft, FileSearch, ScanEye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { EmptyState, LoadingLabel, Skeleton } from "@/components/ui/feedback";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useScreening } from "@/lib/store";
 import { fmtDateTime } from "@/lib/clinical";
 import { cn } from "@/lib/utils";
@@ -9,16 +13,25 @@ import { cn } from "@/lib/utils";
 export default function ResultLayout({ children }: { children: React.ReactNode }) {
   const { id } = useParams<{ id: string }>();
   const path = usePathname();
+  const hydrated = useHydrated();
   const rec = useScreening(id);
+
+  if (!hydrated) return <ResultSkeleton />;
   if (!rec)
     return (
-      <div className="grid place-items-center py-24 text-center">
-        <FileSearch className="size-10 text-subtle" />
-        <h1 className="mt-3 text-xl font-semibold">Screening {id} not found</h1>
-        <p className="text-sm text-muted">It may have been created in another browser. Results are kept on this device.</p>
-        <Link href="/dashboard" className="mt-4 font-semibold text-teal-700 hover:underline">Back to dashboard</Link>
-      </div>
+      <Card>
+        <EmptyState
+          icon={FileSearch}
+          title={<>Screening <span className="font-mono">{id}</span> not found</>}
+          desc="Results are kept in this browser only. It may have been created on another device, or the demo data was reset."
+          action={<>
+            <Button asChild variant="secondary"><Link href="/"><ArrowLeft /> Back to dashboard</Link></Button>
+            <Button asChild variant="ghost"><Link href="/screen"><ScanEye /> New screening</Link></Button>
+          </>}
+        />
+      </Card>
     );
+
   const tabs = [
     { href: `/result/${id}`, label: "Result" },
     { href: `/result/${id}/risk`, label: "Risk & what-if" },
@@ -26,21 +39,49 @@ export default function ResultLayout({ children }: { children: React.ReactNode }
   ];
   return (
     <>
-      <div className="no-print mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <Link href="/dashboard" className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-subtle hover:text-ink"><ChevronLeft className="size-3.5" /> Dashboard</Link>
-          <h1 className="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight">
-            {rec.patient_ref}
-            <span className="font-mono text-sm font-normal text-subtle">{rec.id} · {fmtDateTime(rec.created_at)}</span>
-          </h1>
+      <div className="no-print mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-title text-ink">{rec.patient_ref}</h1>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-subtle">
+            <span className="font-mono">{rec.id}</span><span aria-hidden>·</span><span>{fmtDateTime(rec.created_at)}</span><span aria-hidden>·</span><span>Placeholder data</span>
+          </p>
         </div>
-        <nav className="inline-flex rounded-lg bg-surface-2 p-1" aria-label="Result sections">
-          {tabs.map((t) => (
-            <Link key={t.href} href={t.href} className={cn("rounded-md px-3.5 py-1.5 text-[13px] font-semibold text-muted", path === t.href && "bg-white text-ink shadow-sm")}>{t.label}</Link>
-          ))}
+        <nav aria-label="Result sections" className="flex rounded-lg border border-line bg-surface-2 p-0.5">
+          {tabs.map((t) => {
+            const on = path === t.href;
+            return (
+              <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
+                className={cn("rounded-md px-3 py-1.5 text-label font-medium transition-[background-color,color,box-shadow] duration-150", on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink")}>
+                {t.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
       {children}
     </>
+  );
+}
+
+function ResultSkeleton() {
+  return (
+    <div aria-busy="true">
+      <LoadingLabel>Loading screening result</LoadingLabel>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2"><Skeleton className="h-7 w-48" /><Skeleton className="h-3 w-56" /></div>
+        <Skeleton className="h-9 w-80 rounded-lg" />
+      </div>
+      <Skeleton className="h-28 rounded-xl" />
+      <div className="mt-5 grid gap-5 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-7">
+          <Skeleton className="aspect-[3/2] rounded-card" />
+          <div className="grid gap-5 md:grid-cols-2"><Skeleton className="h-56 rounded-card" /><Skeleton className="h-56 rounded-card" /></div>
+        </div>
+        <div className="space-y-5 lg:col-span-5">
+          <Skeleton className="h-52 rounded-card" />
+          <Skeleton className="h-80 rounded-card" />
+        </div>
+      </div>
+    </div>
   );
 }

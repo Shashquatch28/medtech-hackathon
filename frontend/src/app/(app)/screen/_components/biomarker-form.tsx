@@ -1,4 +1,6 @@
 "use client";
+import { Field, inputClass } from "@/components/ui/input";
+import { Segmented } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import type { Biomarkers } from "@/lib/types";
 
@@ -24,8 +26,8 @@ export function toBiomarkers(f: FormState): Biomarkers {
   return b as Biomarkers;
 }
 
-type Field = { key: keyof Biomarkers; label: string; unit?: string; min?: number; max?: number; step?: number; hint?: string };
-const GROUPS: { title: string; fields: Field[] }[] = [
+type FieldDef = { key: keyof Biomarkers; label: string; unit?: string; min?: number; max?: number; step?: number; hint?: string };
+const GROUPS: { title: string; fields: FieldDef[] }[] = [
   { title: "Patient", fields: [
     { key: "age", label: "Age", unit: "yrs", min: 1, max: 110 },
     { key: "diabetes_duration_years", label: "Diabetes duration", unit: "yrs", min: 0, max: 80 },
@@ -49,33 +51,29 @@ const GROUPS: { title: string; fields: Field[] }[] = [
   { title: "Body", fields: [{ key: "bmi", label: "BMI", unit: "kg/m²", min: 10, max: 70, step: 0.1 }] },
 ];
 
-const input = "h-10 w-full rounded-md border border-line-strong bg-white px-3 text-sm num placeholder:text-subtle/60 focus:border-teal-600 focus:outline-none focus:ring-3 focus:ring-teal-500/30";
-
 export function BiomarkerForm({ value, onChange }: { value: FormState; onChange: (v: FormState) => void }) {
   const set = (k: keyof Biomarkers, v: string) => onChange({ ...value, [k]: v });
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-4">
-        <Segmented label="Sex" value={value.sex} onChange={(v) => set("sex", v)} options={[["M", "Male"], ["F", "Female"], ["", "Not given"]]} />
-        <Segmented label="On insulin" value={value.on_insulin} onChange={(v) => set("on_insulin", v)} options={[["true", "Yes"], ["false", "No"], ["", "?"]]} />
-        <Segmented label="Smoker" value={value.smoker} onChange={(v) => set("smoker", v)} options={[["true", "Yes"], ["false", "No"], ["", "?"]]} />
+      <div className="flex flex-wrap gap-x-5 gap-y-3">
+        <Toggle label="Sex" value={value.sex} onChange={(v) => set("sex", v)} options={[["M", "Male"], ["F", "Female"], ["", "Not given"]]} />
+        <Toggle label="On insulin" value={value.on_insulin} onChange={(v) => set("on_insulin", v)} options={[["true", "Yes"], ["false", "No"], ["", "Unknown"]]} />
+        <Toggle label="Smoker" value={value.smoker} onChange={(v) => set("smoker", v)} options={[["true", "Yes"], ["false", "No"], ["", "Unknown"]]} />
       </div>
       {GROUPS.map((g) => (
         <fieldset key={g.title}>
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-subtle">{g.title}</legend>
+          <legend className="mb-2 text-overline uppercase text-subtle">{g.title}</legend>
           <div className="grid grid-cols-2 gap-3">
             {g.fields.map((f) => (
-              <label key={f.key} className="block">
-                <span className="mb-1 flex items-baseline justify-between text-xs font-medium text-muted">
-                  {f.label} {f.unit && <span className="text-[11px] text-subtle">{f.unit}</span>}
-                </span>
+              <Field key={f.key} label={f.label} unit={f.unit} hint={f.hint}>
                 <input
-                  type="number" inputMode="decimal" className={cn(input, value[f.key] !== "" && "border-teal-600/60 bg-teal-50/40")}
-                  min={f.min} max={f.max} step={f.step ?? 1} value={value[f.key]} placeholder="optional"
+                  type="number"
+                  inputMode="decimal"
+                  className={cn(inputClass, value[f.key] !== "" && "border-teal-600/50 bg-teal-50/50")}
+                  min={f.min} max={f.max} step={f.step ?? 1} value={value[f.key]} placeholder="Optional"
                   onChange={(e) => set(f.key, e.target.value)}
                 />
-                {f.hint && <span className="mt-0.5 block text-[11px] text-subtle">{f.hint}</span>}
-              </label>
+              </Field>
             ))}
           </div>
         </fieldset>
@@ -84,18 +82,11 @@ export function BiomarkerForm({ value, onChange }: { value: FormState; onChange:
   );
 }
 
-function Segmented({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
+function Toggle({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
     <div>
-      <div className="mb-1 text-xs font-medium text-muted">{label}</div>
-      <div role="radiogroup" aria-label={label} className="inline-flex rounded-md border border-line-strong bg-white p-0.5">
-        {options.map(([v, l]) => (
-          <button key={l} type="button" role="radio" aria-checked={value === v} onClick={() => onChange(v)}
-            className={cn("h-9 rounded px-3 text-xs font-semibold text-muted cursor-pointer", value === v && "bg-ink text-white")}>
-            {l}
-          </button>
-        ))}
-      </div>
+      <div className="mb-1.5 text-label text-muted" aria-hidden>{label}</div>
+      <Segmented label={label} size="sm" value={value} onChange={onChange} options={options.map(([v, l]) => ({ value: v, label: l }))} />
     </div>
   );
 }

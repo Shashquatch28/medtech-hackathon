@@ -24,7 +24,7 @@ export function LogoMark({ className, mono = false }: { className?: string; mono
 export function Logo({ className, dark = false, name = "RetinaProof", size = "md" }: { className?: string; dark?: boolean; name?: string; size?: "md" | "lg" }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-tight", dark ? "text-white" : "text-ink", className)}>
-      <LogoMark className={cn(size === "lg" ? "size-9" : "size-7", dark && "drop-shadow-[0_0_12px_rgb(228_87_46/0.35)]")} />
+      <LogoMark className={size === "lg" ? "size-9" : "size-7"} />
       <span className={size === "lg" ? "text-lg" : "text-[15px]"}>{name}</span>
     </span>
   );
