@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   RetinaProof design system: "clinical calm"
+   Light, quiet surfaces: ink navy text, ophthalmic teal as the only
+   interactive/brand colour, cool paper background. Retina orange appears
+   only in the logo. Red / amber / green are reserved for clinical state
+   (referable, defer, not referable) and risk bands, never decoration.
+   Dark surfaces exist only inside the retina image viewer.
+   Every token becomes a Tailwind utility: bg-ink, text-teal-700,
+   bg-sev-3-bg, text-title, rounded-card, shadow-card…
+   ========================================================================== */
+
+@theme {
+  /* ---------- Type families (set by next/font in app/layout.tsx) ---------- */
+  /* Devanagari is not in the default stack: it is only fetched where text is marked lang="hi" / "mr". */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-hindi: var(--font-deva), var(--font-inter), sans-serif;
+
+  /* ---------- Type scale: one hierarchy for every screen ---------- */
+  /* page title */
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 600;
+  /* section / card title */
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-section--letter-spacing: -0.01em;
+  --text-section--font-weight: 600;
+  /* form + metric labels */
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  /* body copy */
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  /* captions, helper text, table meta */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  /* uppercase overline */
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+  /* key metrics (KPIs, scores) */
+  --text-metric: 1.75rem;
+  --text-metric--line-height: 2.25rem;
+  --text-metric--letter-spacing: -0.02em;
+  --text-metric--font-weight: 600;
+  /* landing page only */
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+  --text-headline: 2.25rem;
+  --text-headline--line-height: 1.15;
+  --text-headline--letter-spacing: -0.025em;
+  --text-headline--font-weight: 600;
+
+  /* ---------- Brand ---------- */
+  --color-ink: #0b1f33;
+  --color-ink-2: #17324d;
+  --color-teal-50: #effcf9;
+  --color-teal-100: #d3f5ee;
+  --color-teal-200: #a8eadd;
+  --color-teal-300: #6fd6c6;
+  --color-teal-500: #14b8a6;
+  --color-teal-600: #0d9488;
+  --color-teal-700: #0f766e; /* primary: 5.4:1 on white */
+  --color-teal-800: #115e59;
+  --color-teal-900: #0d4743;
+  --color-retina: #e4572e; /* logo only */
+
+  /* ---------- Neutrals ---------- */
+  --color-paper: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e9eef3;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-muted: #475569;  /* 7.6:1 */
+  --color-subtle: #5f6c80; /* ≥ 4.56:1 on every surface incl. surface-3: smallest text allowed */
+  --color-faint: #94a3b8;  /* decorative only, never text */
+
+  /* ---------- Dark reading-room viewer (the only dark surface) ---------- */
+  --color-viewer: #05080d;
+  --color-viewer-surface: #0e141c;
+  --color-viewer-line: #1e2935;
+  --color-viewer-text: #e6edf3;
+
+  /* ---------- ICDR severity scale: one scale everywhere ---------- */
+  --color-sev-0: #16a34a; --color-sev-0-bg: #dcfce7; --color-sev-0-fg: #14532d;
+  --color-sev-1: #65a30d; --color-sev-1-bg: #ecfccb; --color-sev-1-fg: #365314;
+  --color-sev-2: #d97706; --color-sev-2-bg: #fef3c7; --color-sev-2-fg: #78350f;
+  --color-sev-3: #ea580c; --color-sev-3-bg: #ffedd5; --color-sev-3-fg: #7c2d12;
+  --color-sev-4: #dc2626; --color-sev-4-bg: #fee2e2; --color-sev-4-fg: #7f1d1d;
+  --color-sev-ug: #64748b; --color-sev-ug-bg: #f1f5f9; --color-sev-ug-fg: #1e293b;
+  --color-sev-dme: #7c3aed; --color-sev-dme-bg: #ede9fe; --color-sev-dme-fg: #4c1d95;
+
+  /* ---------- Defer / low confidence: the loudest state in the product ---------- */
+  --color-defer: #b45309;        /* solid fills with white text: 5.0:1 */
+  --color-defer-border: #d97706;
+  --color-defer-bg: #fff4d6;
+  --color-defer-tint: #fffaeb;
+  --color-defer-fg: #78350f;     /* text on defer-bg: 8.9:1 */
+
+  /* ---------- Lesion overlays: cool hues that read on an orange fundus ---------- */
+  --color-lesion-ma: #22d3ee;
+  --color-lesion-he: #a855f7;
+  --color-lesion-ex: #facc15;
+  --color-lesion-se: #f0abfc;
+  --color-lesion-od: #4ade80;
+
+  /* ---------- Status text ---------- */
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+  --color-info: #0369a1;
+
+  /* ---------- Shape: 10–14 px ---------- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;   /* controls: buttons, inputs, segmented */
+  --radius-xl: 12px;   /* panels, list rows, banners */
+  --radius-2xl: 14px;
+  --radius-card: 14px; /* cards */
+
+  /* ---------- Depth: 1px borders do the work, shadows stay whisper-soft ---------- */
+  --shadow-xs: 0 1px 1px rgb(11 31 51 / 0.03);
+  --shadow-sm: 0 1px 2px rgb(11 31 51 / 0.05);
+  --shadow-card: 0 1px 2px rgb(11 31 51 / 0.04), 0 1px 3px rgb(11 31 51 / 0.03);
+  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.04), 0 8px 20px -6px rgb(11 31 51 / 0.1);
+  --shadow-overlay: 0 4px 8px rgb(11 31 51 / 0.04), 0 20px 48px -12px rgb(11 31 51 / 0.2);
+  --shadow-defer: 0 1px 2px rgb(120 53 15 / 0.08), 0 8px 24px -8px rgb(180 83 9 / 0.28);
+
+  /* ---------- Icons ---------- */
+  --icon-stroke: 1.75;
+
+  /* ---------- Motion: 150–250 ms ease-out ---------- */
+  --ease-clinical: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-scan: scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-skeleton: skeleton 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(250%); }
+  }
+  @keyframes skeleton {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* Keyframes used through arbitrary animate-[name_…] utilities (always emitted) */
+/* Only transform here: centring uses the separate `translate` property (Tailwind v4), so they compose. */
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-paper text-body text-ink font-sans;
+    /* tabular numerals everywhere: every metric lines up */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "cv11", "tnum";
+  }
+  ::selection { background: rgb(20 184 166 / 0.22); }
+
+  /* One focus treatment for every interactive element: a teal ring. */
+  :focus-visible {
+    outline: 2px solid var(--color-teal-600);
+    outline-offset: 2px;
+  }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offset: 0; }
+
+  [lang="hi"], [lang="mr"] { font-family: var(--font-hindi); line-height: 1.7; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+  /* One icon stroke width (also set through LucideProvider). */
+  svg.lucide { stroke-width: var(--icon-stroke); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+@utility num { font-variant-numeric: tabular-nums; }
+
+/* Skeleton placeholder (no spinner-only states). Pulses opacity, which the compositor
+   handles without repainting, so many skeletons stay smooth on low-end phones. */
+@utility skeleton {
+  background: var(--color-surface-3);
+  animation: var(--animate-skeleton);
+  border-radius: var(--radius-md);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@utility no-spin {
+  -moz-appearance: textfield;
+  &::-webkit-outer-spin-button, &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+/* ==========================================================================
+   Landing page lens (components/marketing/gradcam-lens.tsx)
+   Pointer moves write --lens-x/--lens-y directly (no React renders); registered
+   properties let the lens glide back to its rest point in 250 ms.
+   ========================================================================== */
+@property --lens-x { syntax: "<percentage>"; inherits: true; initial-value: 49%; }
+@property --lens-y { syntax: "<percentage>"; inherits: true; initial-value: 48%; }
+.lens {
+  --lens-r: 88px;
+  transition: --lens-x 250ms var(--ease-clinical), --lens-y 250ms var(--ease-clinical);
+}
+.lens[data-tracking="true"] { transition: none; }
+.lens-heat {
+  -webkit-mask-image: radial-gradient(circle var(--lens-r) at var(--lens-x) var(--lens-y), #000 calc(var(--lens-r) * 0.9), transparent var(--lens-r));
+  mask-image: radial-gradient(circle var(--lens-r) at var(--lens-x) var(--lens-y), #000 calc(var(--lens-r) * 0.9), transparent var(--lens-r));
+}
+.lens-ring {
+  width: calc(var(--lens-r) * 2);
+  height: calc(var(--lens-r) * 2);
+  left: calc(var(--lens-x) - var(--lens-r));
+  top: calc(var(--lens-y) - var(--lens-r));
+}
+
+/* ==========================================================================
+   Print: /result/:id/report (A4)
+   ========================================================================== */
+@media print {
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  html, body { background: #fff !important; }
+  body { font-size: 11pt; color: #000; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .print-reset { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .print-plain { box-shadow: none !important; border-color: #cbd5e1 !important; background: #fff !important; }
+  .break-avoid { break-inside: avoid; page-break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.print-only { display: none; }

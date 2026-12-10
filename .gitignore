@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Dependencies and builds (per-package ignores live next to each package)
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python backend, datasets and trained models
+/data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+checkpoints/
+outputs/
