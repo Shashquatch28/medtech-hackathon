@@ -1,9 +1,10 @@
-# DR screening frontend (Next.js)
+# RetinaProof web app
 
-The web app from `documentation/blueprint.md` §6: all 6 routes, built against the §5 API contract with an in-browser mock, so it runs with **no backend**.
-Stack: Next.js 16 (App Router, TypeScript), Tailwind v4 with the RetinaProof design tokens, Radix primitives (shadcn-style), Lucide icons, Framer Motion, react-zoom-pan-pinch, react-compare-slider.
+The web app from [`documentation/blueprint.md`](../documentation/blueprint.md) §6: all six routes, built against the §5 API contract with an in-browser mock, so it runs with **no backend**. A product landing page lives at `/about`.
 
-> The blueprint suggests React + Vite + React Router; this uses Next.js App Router instead, as requested. Everything is client-rendered, so it behaves the same way.
+Stack: Next.js 16 (App Router, TypeScript), Tailwind v4 with the RetinaProof design tokens, Radix primitives (shadcn-style), Lucide icons, framer-motion, react-zoom-pan-pinch, react-compare-slider.
+
+![Deferred result: the amber defer banner is the most dominant element](docs/screenshots/05-result-deferred.png)
 
 ## Run
 
@@ -11,6 +12,8 @@ Stack: Next.js 16 (App Router, TypeScript), Tailwind v4 with the RetinaProof des
 npm install
 npm run dev          # http://localhost:3000  (mock API, placeholder data)
 npm run build && npm start
+npm run lint         # ESLint (next/core-web-vitals + typescript)
+npm run typecheck    # tsc --noEmit
 ```
 
 Use the live FastAPI service instead of the mock:
@@ -20,48 +23,83 @@ cp .env.example .env.local
 # NEXT_PUBLIC_API_BASE=http://localhost:8000
 ```
 
-The backend needs CORS for the frontend origin (blueprint §7 "Serving"). The header pill shows **Mock API** or **Live API**.
+The backend needs CORS for the frontend origin (blueprint §7 "Serving"). The header pill shows **Mock API · placeholder data** or **Live API**.
 
 ## Routes → features
 
 | Route | Page | Features | Calls |
 |---|---|---|---|
-| `/` | Dashboard: screening history, KPIs, deferred-cases banner | 4 (queue entry) | local store |
-| `/screen` | Upload / camera / sample picker, inline quality gate (blocks *Analyze* and shows recapture tips when `gradable:false`), biomarker form (all 14 §5 fields, all optional) | 1, 3, 5 | `POST /api/quality-check`, `POST /api/analyze` |
-| `/result/:id` | Defer banner (largest element, and the grade drops to "provisional"), or a referable / not-referable banner. Grad-CAM overlay with on/off, opacity and split-compare. Grade + 0-4 scale, confidence, fused-risk gauge coloured by band, image-only flag, SHAP ranked ↑↓ in plain language, lesion list | 1, 2, 3, 4, 7 | stored `analyze` response |
+| `/` | Dashboard: deferred-cases alert, KPIs, searchable and filterable screening list with thumbnails | 4 (queue entry) | local store |
+| `/screen` | Capture (ESP32 IR camera file, phone camera or upload, demo samples), inline quality gate that blocks *Analyze* with recapture tips, biomarker form (all 14 §5 fields, optional) | 1, 3, 5 | `POST /api/quality-check`, `POST /api/analyze` |
+| `/result/:id` | Defer banner (largest element; the grade drops to "provisional") or referable / not-referable banner. Grad-CAM viewer with on/off, opacity, zoom and split-compare. Grade + 0–4 scale, confidence, fused-risk gauge by band, image-only flag, SHAP ranked ↑↓ in plain language, lesion list | 1, 2, 3, 4, 7 | stored `analyze` response |
 | `/result/:id/risk` | What-if sliders for HbA1c, systolic/diastolic BP and BMI only. Age, sex and duration are locked. 300 ms debounce, delta vs baseline, ghost baseline needle | 6 | `POST /api/whatif` |
-| `/result/:id/report` | Patient summary + referral letter, language en / hi / mr, copy + print (A4 print CSS) | 8 | `POST /api/report` |
-| `/review` | Deferred cases, lowest confidence first. Specialist picks a grade and adds a note, and that grade shows on the result | 4 | local store |
+| `/result/:id/report` | Patient summary + referral letter in en / hi / mr, copy, print or save as PDF (A4 print layout with letterhead) | 8 | `POST /api/report` |
+| `/review` | Deferred cases, lowest confidence first. The specialist picks a grade (keys `0`–`4`, `j`/`k` to move, `⌘↵` to save) and adds a note; that grade replaces the AI's everywhere | 4 | local store |
+| `/about` | Product landing page (not part of the blueprint routes) | – | – |
+
+Press <kbd>⌘K</kbd> (or <kbd>/</kbd>) anywhere in the app to search screenings, jump between pages or load a demo sample; <kbd>g</kbd> then <kbd>d</kbd> / <kbd>n</kbd> / <kbd>r</kbd> jumps to Dashboard / New screening / Review.
+
+## Design system: "clinical calm"
+
+All tokens live in the `@theme` block of [`src/app/globals.css`](src/app/globals.css) and become Tailwind utilities.
+
+- **Colour.** Ink navy text, ophthalmic teal (`teal-700`) as the only interactive colour, cool paper background. Retina orange is used only in the logo. **Red / amber / green are reserved for clinical state** (referable, defer, not referable) and risk bands; nothing decorative uses them. White text on solid amber uses `--color-defer` (amber-700) to pass WCAG AA.
+- **Surfaces.** Light everywhere; the **only dark surface is the retina image viewer**. Radius 10–14 px (`rounded-lg` controls, `rounded-card` cards), 1 px borders, very soft shadows.
+- **Type.** Inter for UI, IBM Plex Mono for IDs, Noto Sans Devanagari for hi/mr. One scale: `text-title` (page), `text-section` (card), `text-label`, `text-body`, `text-caption`, `text-overline`, `text-metric`. Tabular numerals are on globally.
+- **Icons.** Lucide only, one stroke width (`--icon-stroke`, also set through `LucideProvider`).
+- **Motion.** 150–250 ms ease-out, `prefers-reduced-motion` respected. The single motion effect in clinical screens is the scan sweep over the retina while an image is checked or analysed. The landing page uses exactly one effect: a Grad-CAM "lens" over the retina.
+- **States.** One teal focus ring (`:focus-visible`) for every control; hover, active and disabled states on all buttons, rows and toggles. Skeletons (never a lone spinner) while data hydrates or generates; empty states with an icon and a next action.
+- **Buttons.** One `primary` per view, `secondary` (outline) for supporting actions, `ghost` for tertiary; `danger` and `defer` only for clinical-state actions.
+- **Accessibility.** Colour is never the only signal: grade badges carry shield icons (referable / not), risk badges carry signal-strength icons, statuses carry their own icons and words. Landmarks, skip link, `aria-current`, labelled controls, keyboard-operable segmented controls and grade pickers.
+
+If you add a custom token scale (font size, radius, shadow), also register it in `src/lib/utils.ts` so `cn()` (tailwind-merge) does not drop it.
 
 ## Where things are
 
 ```
 src/
-├── app/                      routes above (+ screen/biomarker-form.tsx)
+├── app/
+│   ├── (app)/                 the clinical app: dashboard, screen, result/[id]/{risk,report}, review
+│   │   ├── layout.tsx         app shell
+│   │   ├── loading.tsx        route skeleton
+│   │   └── screen/_components biomarker form
+│   ├── (marketing)/about      landing page
+│   ├── globals.css            design tokens + utilities + print styles
+│   └── icon.png, apple-icon.png, favicon.ico
 ├── components/
-│   ├── ui/                   button, card, badge, slider, switch, tabs, progress (shadcn-style)
-│   ├── result/               DeferBanner, DecisionBanner, GradeCard, ShapList, LesionList
-│   ├── heatmap-viewer.tsx    Grad-CAM overlay, zoom/pan, opacity, compare slider
-│   ├── risk-gauge.tsx        band-coloured semicircle gauge
-│   └── app-shell.tsx         top nav, review count, mock/live pill
+│   ├── ui/                    primitives: button, card, badge, input, segmented, slider, switch,
+│   │                          dialog, tooltip, toast, kbd, accordion, feedback (skeleton, empty state)
+│   ├── shell/                 sidebar + topbar + mobile tabs, ⌘K command menu, page header, API pill
+│   ├── clinical/              severity/band/outcome badges, risk gauge, heatmap viewer, scan sweep
+│   ├── result/                defer + decision banners, grade card, SHAP and lesion lists
+│   ├── marketing/             landing sections and the Grad-CAM lens
+│   └── brand/                 logo
+├── config/                    site constants, navigation, demo samples
+├── hooks/                     use-hotkey, use-hydrated
 ├── lib/
-│   ├── types.ts              §5 contract types (keep in sync with FastAPI)
-│   ├── api/                  index.ts picks mock or http; http.ts = real endpoints
-│   ├── store.ts              last analyze responses + history (localStorage)
-│   ├── clinical.ts           severity / band / referral labels, plain-language text
-│   └── quality.ts            browser quality heuristic used by the mock
-└── mocks/                    PLACEHOLDER model, seed screenings, en/hi/mr report templates
-public/samples, public/mocks  demo images (public-domain NEI) + generated heatmaps
+│   ├── types.ts               §5 contract types (keep in sync with FastAPI)
+│   ├── api/                   index.ts picks mock or http; http.ts = real endpoints
+│   ├── store.ts               analyze responses + history (localStorage)
+│   ├── selectors.ts           outcome and dashboard stats
+│   ├── clinical.ts            severity / band / referral labels, plain-language text
+│   └── quality.ts             browser quality heuristic used by the mock
+└── mocks/                     PLACEHOLDER model, seed screenings, en/hi/mr report templates
+scripts/generate-assets.py     derives round fundus crops, heatmaps, Ben Graham images and icons
+public/                        samples, mock heatmaps, generated images
 ```
+
+## Capture device
+
+Fundus images for the pilot come from an **ESP32 IR camera**. The app takes the device's JPEG/PNG as an upload (or a phone-camera capture) and runs the same quality gate on it. IR captures are monochrome; the browser heuristic works on luminance, so they are gated the same way. Direct capture from the device is not wired up yet; images arrive as files.
 
 ## Mock mode (placeholder data)
 
 Every number in mock mode is a placeholder, not model output.
 
-- **Quality check** really runs the blueprint §7 heuristics in the browser (Laplacian variance, brightness, field-of-view coverage). Thresholds are tuned only on the 4 sample images.
+- **Quality check** really runs the blueprint §7 heuristics in the browser (Laplacian variance, brightness, field-of-view coverage). Thresholds are tuned only on the four sample images.
 - **Analyze** picks a scenario from the file name: `*uncertain*` → defer, `*clean*` / `*normal*` → grade 0, `*mild*` → grade 1, anything else → referable grade 3. Biomarker probability, fusion and SHAP come from a fake logistic formula in `src/mocks/model.ts`, so the form inputs really change the output.
-- **Demo samples on /screen:** Referable DR, Uncertain (defers), Clean retina (grade 0 but moderate risk from biomarkers), Blurry + dark (blocked by the quality gate).
-- *Reset demo* on the dashboard restores the seed data.
+- **Demo samples on /screen:** Referable DR, Uncertain (defers), Clean retina (grade 0 but moderate risk from biomarkers), Blurry + dark (blocked by the quality gate). `/screen?sample=npdr|uncertain|clean|blurry` preloads one.
+- *Reset demo* on the dashboard (or in ⌘K) restores the seed data.
 
 ## Contract notes for the backend
 
@@ -73,4 +111,14 @@ Every number in mock mode is a placeholder, not model output.
 - **No list endpoints yet:** history and the review queue live in the browser (`lib/store.ts`). If you add `GET /api/screenings`, swap it in there.
 - Severity → referral interval text and the band thresholds (0.33 / 0.66) in `lib/clinical.ts` are placeholders. Confirm them with a clinician.
 
-Hindi and Marathi texts are drafts. Have a native speaker and a clinician check them. Fundus images are public domain (National Eye Institute, NIH); see `public/images/LICENSES.md`.
+Hindi and Marathi texts are drafts. Have a native speaker and a clinician check them. Fundus images are public domain (National Eye Institute, NIH); see `public/images/LICENSES.md`. The statistics on `/about` cite their sources on the page; re-check them before using them in a pitch.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/01-dashboard.png) | ![New screening](docs/screenshots/02-new-screening.png) |
+| ![Analysing](docs/screenshots/03-analysing.png) | ![Referable result](docs/screenshots/04-result-referable.png) |
+| ![What-if](docs/screenshots/06-what-if.png) | ![Report in Hindi](docs/screenshots/07-report-hindi.png) |
+| ![Review queue](docs/screenshots/09-review-queue.png) | ![Review: all clear](docs/screenshots/10-review-all-clear.png) |
+| ![Landing page](docs/screenshots/12-landing.png) | ![Command menu](docs/screenshots/13-command-menu.png) |

@@ -1,8 +1,14 @@
 # Image licences
 
-## generated/ (made for this kit, CC0)
-`hero-retina-ink-2400x1350.jpg`, `hero-retina-blurred-2400x1350.jpg`, `retina-art-square-1600.jpg`, `mesh-light-2400x1350.jpg`, `mesh-dark-2400x1350.jpg`, `pattern-vessel-lines.svg`.
-Procedurally drawn illustrations (not real patient photos). Free for any use, no credit needed. Good for the landing hero, login screen, empty states and the viewer placeholder.
+## art/ (made for this kit, CC0)
+`retina-art-square-1600.jpg`, `mesh-dark-2400x1350.jpg`, `pattern-vessel-lines.svg`.
+Procedurally drawn illustrations (not real patient photos). Free for any use, no credit needed.
+
+## fundus/round/ and pipeline/ (derived, public domain)
+Made by `scripts/generate-assets.py` from the NEI photos below and the mock heatmaps in `public/mocks/`:
+circle-cropped retinas (`npdr`, `uncertain`, `clean`, `normal-hd`), matching heatmap overlays (`*-heatmap.webp`)
+and Ben Graham preprocessed images (`pipeline/ben-graham-*.webp`). They inherit the public-domain status of the sources;
+credit "National Eye Institute, National Institutes of Health" where practical.
 
 ## fundus-samples/ (downloaded from Wikimedia Commons)
 
