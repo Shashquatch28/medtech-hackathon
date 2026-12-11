@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.retinaproof.app",
+      "sha256_cert_fingerprints": ["0D:17:1D:3F:F9:19:AD:56:55:7B:7C:C2:9C:6C:56:01:5A:3F:37:8D:55:8C:5F:AF:14:37:33:DE:A1:18:B4:B6"]
+    }
+  }
+]

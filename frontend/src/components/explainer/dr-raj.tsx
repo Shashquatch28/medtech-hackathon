@@ -1,6 +1,7 @@
 "use client";
 /* "Talk to Dr Raj": a Tavus AI video avatar that explains a screening result to the patient.
-   The browser never sees the Tavus key; it calls this app's /api/tavus routes. */
+   The browser never sees the Tavus key. With a backend (NEXT_PUBLIC_API_BASE) the FastAPI
+   service holds the key (/api/explainer/*); without one, this app's own /api/tavus routes do. */
 import * as React from "react";
 import { Captions, Clock, Info, Lock, Mic, PhoneOff, Settings2, Stethoscope, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,22 +10,31 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/feedback";
 import { EXPLAINER_LANGUAGES, factLines, factsFromRecord, type ExplainerLanguage } from "@/lib/explainer";
+import { API_BASE } from "@/lib/api";
 import type { ScreeningRecord } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Phase = { k: "intro" } | { k: "connecting" } | { k: "live"; id: string; url: string } | { k: "unconfigured" } | { k: "error"; msg: string };
 
+const ROUTES = API_BASE
+  ? { status: `${API_BASE.replace(/\/$/, "")}/api/explainer/status`, conversations: `${API_BASE.replace(/\/$/, "")}/api/explainer/conversations` }
+  : { status: "/api/tavus/conversations", conversations: "/api/tavus/conversations" };
+
+/** Error text from either the FastAPI service ({detail}) or the built-in route ({message}). */
+const errorMessage = (data: { message?: string; detail?: { message?: string } | unknown[] }) =>
+  data.message ?? (Array.isArray(data.detail) ? "The result could not be sent to Dr Raj." : data.detail?.message);
+
 let configuredCache: boolean | null = null;
 async function isConfigured() {
   if (configuredCache !== null) return configuredCache;
   try {
-    const r = await fetch("/api/tavus/conversations", { cache: "no-store" });
+    const r = await fetch(ROUTES.status, { cache: "no-store" });
     configuredCache = r.ok && (await r.json()).configured === true;
   } catch { configuredCache = false; }
   return configuredCache;
 }
 const endCall = (id: string, beacon = false) => {
-  const url = `/api/tavus/conversations/${encodeURIComponent(id)}/end`;
+  const url = `${ROUTES.conversations}/${encodeURIComponent(id)}/end`;
   if (beacon && navigator.sendBeacon) navigator.sendBeacon(url);
   else void fetch(url, { method: "POST", keepalive: true }).catch(() => {});
 };
@@ -92,10 +102,10 @@ function DrRajBody({ rec, onOpenChange, initialLanguage }: { rec: ScreeningRecor
     setPhase({ k: "connecting" });
     if (!(await isConfigured())) { setPhase({ k: "unconfigured" }); return; }
     try {
-      const res = await fetch("/api/tavus/conversations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facts, language: lang }) });
+      const res = await fetch(ROUTES.conversations, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ facts, language: lang }) });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) { setPhase({ k: "unconfigured" }); return; }
-      if (!res.ok || !data.conversation_url) { setPhase({ k: "error", msg: data.message ?? "Could not start the conversation." }); return; }
+      if (!res.ok || !data.conversation_url) { setPhase({ k: "error", msg: errorMessage(data) ?? "Could not start the conversation." }); return; }
       setPhase({ k: "live", id: data.conversation_id, url: data.conversation_url });
     } catch {
       setPhase({ k: "error", msg: "Network error. Check the internet connection and try again." });
@@ -173,12 +183,11 @@ function DrRajBody({ rec, onOpenChange, initialLanguage }: { rec: ScreeningRecor
             <span className="mx-auto grid size-12 place-items-center rounded-xl bg-surface-2 text-muted" aria-hidden><Settings2 className="size-6" /></span>
             <div>
               <h3 className="text-section text-ink">Dr Raj isn&apos;t set up on this server yet</h3>
-              <p className="mx-auto mt-1 max-w-md text-body text-muted">Add a Tavus API key and the Dr Raj persona ID to the server environment, then restart. The key stays on the server; it is never sent to the browser.</p>
+              <p className="mx-auto mt-1 max-w-md text-body text-muted">Add a Tavus API key and the Dr Raj PAL ID to the {API_BASE ? "backend (FastAPI) service" : "server"} environment, then restart. The key stays on the server; it is never sent to the browser.</p>
             </div>
-            <pre className="mx-auto max-w-md overflow-x-auto rounded-xl border border-line bg-paper p-3 text-left font-mono text-caption text-ink">{`# .env.local
+            <pre className="mx-auto max-w-md overflow-x-auto rounded-xl border border-line bg-paper p-3 text-left font-mono text-caption text-ink">{`# ${API_BASE ? "backend environment" : "frontend/.env"}
 TAVUS_API_KEY=…
-TAVUS_FACE_ID=…   # the face (avatar) to use
-TAVUS_PAL_ID=…    # npm run tavus:create-dr-raj`}</pre>
+TAVUS_PAL_ID=…    # your Dr Raj PAL`}</pre>
             <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
           </div>
         )}

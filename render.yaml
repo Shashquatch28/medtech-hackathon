@@ -1,0 +1,44 @@
+# Render Blueprint: the RetinaProof web app (Next.js) and screening API (FastAPI).
+# Secrets are never stored here (sync: false = set them in the Render dashboard).
+# Free instances sleep after ~15 minutes idle; the first request then takes ~1 minute.
+services:
+  - type: web
+    name: retinaproof-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # No trained checkpoint is deployed yet: serve clearly labelled demo image results.
+      - key: DR_DEMO_MODE
+        value: "1"
+      # The web app's URL (browser requests are only accepted from here).
+      - key: DR_CORS_ORIGINS
+        sync: false
+      # "Talk to Dr Raj" (Tavus). Keep these on the API service only.
+      - key: TAVUS_API_KEY
+        sync: false
+      - key: TAVUS_PAL_ID
+        sync: false
+
+  - type: web
+    name: retinaproof
+    runtime: node
+    rootDir: frontend
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Public URLs are baked in at build time.
+      - key: NEXT_PUBLIC_API_BASE
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
