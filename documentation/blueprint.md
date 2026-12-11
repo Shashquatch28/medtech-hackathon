@@ -254,3 +254,52 @@ All biomarker fields optional; missing → image-only fallback.
 - **AI track C:** tabular model + fusion (3), SHAP (7), what-if (6).
 - **Integration:** stand up FastAPI, swap frontend mocks for live calls, run capture→result loop end-to-end.
 - **Cut order if behind:** 6 → 7 → reach features; never cut the integration or feature 1.
+
+---
+
+## 9. Optional module — Chromatic pupillometry (implement last)
+
+_Status: **OPTIONAL, additive, built last.** The whole system must run and demo fully with this disabled. Toggle: `PUPILLOMETRY_ENABLED` (default off). This is the Option-B hybrid: keep the fundus + biomarker core as the validated POC; add pupillometry as a novel sensor channel if — and only if — time and hardware allow._
+
+### 9.1 Principle — graceful degradation
+Pupillometry has **zero coupling** to the core. Grade, biomarker risk, and defer are produced with no dependency on it: no shared code path, no blocking call, no required input. If the hardware or data never lands, flip the flag and ship the core product from §1–§8 unchanged.
+
+### 9.2 What it adds
+A chromatic-pupillometry capture (IR camera + colored-light stimuli + pupil tracking) yields a **neural dysfunction signal** that can appear *before* visible lesions — complementing the structural (image) and systemic (biomarker) channels, and strengthening the "early recognition before vision loss" thesis. **Retinal oximetry is explicitly out of scope** (DIY validity, pupil dilation = medical act, photobiological safety — all out of hackathon scope).
+
+### 9.3 Honest contribution — adjunct flag, NOT a trained input
+No public pupillometry-DR dataset exists, so pupillometry is **not** a trained input to the fusion stacker (its weight can't be learned). Instead:
+- Core prediction = trained image + biomarker fusion (unchanged).
+- Pupillometry → a **rule-based neural dysfunction flag** (normal / borderline / abnormal) from reference ranges on PIPR, constriction latency, amplitude, velocity.
+- It feeds the defer/escalation logic only, and can **escalate but never downgrade**: if the trained model says low/moderate but the neural flag is abnormal → escalate to "sub-clinical neural signal — recommend monitoring / earlier recall." Documented rule, not a model.
+
+### 9.4 The five seams (build as empty pass-throughs from day one)
+1. **Contract** — optional nullable `pupillometry` block in `/analyze` request + response; core ignores it when null.
+2. **Endpoint** — separate `/pupillometry` service; orchestrator calls it optionally with a short timeout; absence / failure / timeout → proceed with image + biomarker.
+3. **Fusion** — combiner takes `channels = {image, biomarker, pupillometry?}`; operates only on keys present.
+4. **UI** — `<PupillometryPanel data={result.pupillometry} />` renders null when absent; the Result page must be visually complete without it.
+5. **Report** — pupillometry section appended only when present.
+
+### 9.5 Optional pupillometry block (contract addition to §5)
+```json
+"pupillometry": {
+  "trials": [
+    { "color": "blue", "wavelength_nm": 470,
+      "constriction_amplitude_pct": 38.2,
+      "latency_ms": 240, "constriction_velocity_mm_s": 4.1,
+      "pipr_6s_pct": 12.5 }
+  ],
+  "neural_flag": "abnormal",          // normal | borderline | abnormal (rule-based)
+  "quality": { "blinks": 2, "fixation_loss": 0.04, "gradable": true }
+}
+// when disabled / absent:  "pupillometry": null
+```
+
+### 9.6 Build & cut rules
+- Build the core end-to-end and demo-ready **first**; do not touch pupillometry until then.
+- Pupillometry runs as a **parallel track behind the flag** (hardware captures signal; software writes the heuristic flag + panel).
+- Integration = filling the five seams at one merge point.
+- It is the **first feature cut**; cutting = flipping the flag, not a rewrite.
+- **Demo resilience:** if the rig misbehaves live, flip the flag mid-demo and narrate it as graceful degradation — the core screening never depends on the experimental channel.
+
+> Feature ref: **#15 Chromatic pupillometry channel [OPTIONAL]** — neural early-warning sensor, additive, built last, core runs without it.
