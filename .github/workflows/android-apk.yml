@@ -1,0 +1,39 @@
+# Builds the RetinaProof Android app (Trusted Web Activity in android/) on GitHub's machines,
+# so laptops don't have to run Gradle. The output is UNSIGNED: sign it locally with the
+# private keystore (android/signing/, never committed), see android/README.md.
+name: Android APK (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/frontend, main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Build release APK (unsigned)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retinaproof-apk-unsigned
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 14
