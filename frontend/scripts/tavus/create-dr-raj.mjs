@@ -1,11 +1,11 @@
 // One-time setup: creates the "Dr Raj" persona (Tavus PAL) and prints its ID.
-// Usage: put TAVUS_API_KEY and TAVUS_FACE_ID in .env.local, then: npm run tavus:create-dr-raj
-// Copy the printed TAVUS_PAL_ID into .env.local and restart the app.
+// Usage: put TAVUS_API_KEY and TAVUS_FACE_ID in .env or .env.local, then: npm run tavus:create-dr-raj
+// Copy the printed TAVUS_PAL_ID into the same file and restart the app.
 const key = process.env.TAVUS_API_KEY;
 const face = process.env.TAVUS_FACE_ID ?? process.env.TAVUS_REPLICA_ID;
 const base = (process.env.TAVUS_API_BASE ?? "https://tavusapi.com").replace(/\/$/, "");
 if (!key || !face) {
-  console.error("Set TAVUS_API_KEY and TAVUS_FACE_ID (the avatar face from your Tavus dashboard) in .env.local first.");
+  console.error("Set TAVUS_API_KEY and TAVUS_FACE_ID (the avatar face from your Tavus dashboard) in frontend/.env or frontend/.env.local first.");
   process.exit(1);
 }
 
@@ -40,5 +40,5 @@ if (!res.ok) {
   console.error(`Tavus returned ${res.status}:`, data);
   process.exit(1);
 }
-console.log("Dr Raj created. Add this to .env.local and restart the app:\n");
+console.log("Dr Raj created. Add this line to frontend/.env (or .env.local) and restart the app:\n");
 console.log(`TAVUS_PAL_ID=${data.pal_id ?? data.persona_id}`);
