@@ -91,7 +91,7 @@ export function HeatmapViewer({ image, heatmap, analysing = false, markPeaks = f
       {withHeat && peaksOn && peakRes && peaks.map((p, i) => {
         const pos = inContainBox(p, peakRes.aspect);
         return (
-          <span key={i} aria-hidden className="pointer-events-none absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[11px] font-bold text-ink shadow-[0_0_0_2px_rgb(11_31_51/0.75),0_2px_6px_rgb(0_0_0/0.5)]" style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
+          <span key={i} aria-hidden className="pointer-events-none absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#fff] text-[11px] font-bold text-on-fill shadow-[0_0_0_2px_rgb(11_31_51/0.75),0_2px_6px_rgb(0_0_0/0.5)]" style={{ left: `${pos.left}%`, top: `${pos.top}%` }}>
             {i + 1}
           </span>
         );
@@ -118,7 +118,7 @@ export function HeatmapViewer({ image, heatmap, analysing = false, markPeaks = f
             <span className="h-1.5 w-14 rounded-full" style={{ background: "linear-gradient(90deg,#0080ff,#00ffc0,#ffe000,#ff3000)" }} aria-hidden />
             <span>Low → high model attention</span>
           </div>
-          {peaksOn && <div className="flex items-center gap-1.5"><span className="grid size-4 place-items-center rounded-full bg-white text-[9px] font-bold text-ink" aria-hidden>1</span> Strongest attention peaks, not lesion labels</div>}
+          {peaksOn && <div className="flex items-center gap-1.5"><span className="grid size-4 place-items-center rounded-full bg-[#fff] text-[9px] font-bold text-on-fill" aria-hidden>1</span> Strongest attention peaks, not lesion labels</div>}
         </div>
         {peaks.length > 0 && <span className="sr-only">{peaks.length} attention peaks marked on the image, strongest first.</span>}
       </div>
@@ -139,7 +139,7 @@ export function HeatmapViewer({ image, heatmap, analysing = false, markPeaks = f
           </label>
         )}
         <button type="button" onClick={() => setSplit((s) => !s)} aria-pressed={split}
-          className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-medium ring-1 ring-viewer-line transition-colors hover:bg-viewer-line focus-visible:outline-teal-300", split && "bg-teal-800 ring-teal-700 hover:bg-teal-700")}>
+          className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-medium ring-1 ring-viewer-line transition-colors hover:bg-viewer-line focus-visible:outline-teal-300", split && "bg-primary-hover ring-teal-700 hover:bg-primary")}>
           <SplitSquareHorizontal className="size-4" aria-hidden /> {split ? "Exit compare" : "Compare original"}
         </button>
       </figcaption>

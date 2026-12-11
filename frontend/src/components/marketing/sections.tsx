@@ -12,7 +12,7 @@ import { SectionHeading } from "./section-heading";
 /* ------------------------------------------------------------------ hero */
 export function Hero() {
   return (
-    <section className="border-b border-line bg-white">
+    <section className="border-b border-line bg-surface">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-caption font-medium text-muted">
@@ -36,7 +36,7 @@ export function Hero() {
           </ul>
         </div>
 
-        <figure className="rounded-card border border-line bg-white p-5 shadow-lift">
+        <figure className="rounded-card border border-line bg-surface p-5 shadow-lift">
           <div className="mb-4 flex items-center justify-between text-caption">
             <span className="font-mono text-subtle">scr_001 · P-0412 · 58 M</span>
             <span className="rounded-full border border-dashed border-line-strong px-2 py-0.5 text-subtle">Demo · placeholder output</span>
@@ -70,7 +70,7 @@ export function Impact() {
         <SectionHeading id="impact-title" overline="The problem" title="Blindness from diabetes is preventable. Screening is the bottleneck." desc="Diabetic retinopathy is silent until vision is already failing. Most patients are seen in primary care, where there may be a camera but rarely an ophthalmologist." />
         <ul className="mt-10 grid gap-4 sm:grid-cols-3">
           {STATS.map((s) => (
-            <li key={s.label} className="rounded-card border border-line bg-white p-6 shadow-card">
+            <li key={s.label} className="rounded-card border border-line bg-surface p-6 shadow-card">
               <p className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{s.value}<sup className="ml-1 align-super text-caption font-semibold text-teal-700"><span className="sr-only">source </span>{s.source}</sup></p>
               <p className="mt-3 text-body text-muted">{s.label}</p>
             </li>
@@ -102,8 +102,8 @@ const STEPS: Step[] = [
   { n: "02", tag: "F5 · Quality gate", icon: Focus, title: "Check the photo before grading", body: "Blur, illumination and field-of-view checks. Ungradable photos are blocked with a retake tip.",
     visual: (
       <span className="flex items-center gap-4">
-        <span className="relative"><span className="relative block size-20 overflow-hidden rounded-full bg-viewer opacity-80"><Image src="/samples/sample-blurry-dark.jpg" alt="" fill sizes="80px" className="object-cover" /></span><XCircle className="absolute -right-1 -top-1 size-6 rounded-full bg-white text-sev-4" aria-hidden /></span>
-        <span className="relative"><Round src="/images/fundus/round/npdr.webp" className="w-20" /><CheckCircle2 className="absolute -right-1 -top-1 size-6 rounded-full bg-white text-sev-0" aria-hidden /></span>
+        <span className="relative"><span className="relative block size-20 overflow-hidden rounded-full bg-viewer opacity-80"><Image src="/samples/sample-blurry-dark.jpg" alt="" fill sizes="80px" className="object-cover" /></span><XCircle className="absolute -right-1 -top-1 size-6 rounded-full bg-surface text-sev-4" aria-hidden /></span>
+        <span className="relative"><Round src="/images/fundus/round/npdr.webp" className="w-20" /><CheckCircle2 className="absolute -right-1 -top-1 size-6 rounded-full bg-surface text-sev-0" aria-hidden /></span>
       </span>
     ) },
   { n: "03", tag: "F1 · Grade", icon: Layers, title: "Normalise, then grade", body: "Ben Graham preprocessing, then EfficientNet-B0: referable or not (ICDR ≥ 2) plus the 0–4 grade. Target sensitivity ≥ 0.90.",
@@ -114,7 +114,7 @@ const STEPS: Step[] = [
     visual: <Round src="/images/fundus/round/npdr.webp" className="w-28"><Image src="/images/fundus/round/npdr-heatmap.webp" alt="" fill sizes="112px" className="object-cover opacity-90 mix-blend-screen" /></Round> },
   { n: "06", tag: "F3 · F6 · F8 · Refer", icon: Send, title: "Fuse, simulate, refer", body: "Late fusion with HbA1c, BP, lipids and kidney markers, a what-if for better control, and a referral letter in three languages.",
     visual: (
-      <span className="w-full max-w-[220px] rounded-lg border border-line bg-white p-3 text-left text-caption shadow-sm">
+      <span className="w-full max-w-[220px] rounded-lg border border-line bg-surface p-3 text-left text-caption shadow-sm">
         <span className="flex items-center justify-between"><span className="font-semibold text-ink">Referral letter</span><span lang="hi" className="rounded bg-surface-2 px-1.5 text-muted">हिन्दी</span></span>
         <span lang="hi" className="mt-1.5 block leading-relaxed text-muted">कृपया 4 हफ्ते के अंदर नेत्र रोग विशेषज्ञ से जाँच करें।</span>
       </span>
@@ -123,12 +123,12 @@ const STEPS: Step[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how" aria-labelledby="how-title" className="border-y border-line bg-white py-20 sm:py-24">
+    <section id="how" aria-labelledby="how-title" className="border-y border-line bg-surface py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading id="how-title" overline="How it works" title="From photo to referral in under a minute." desc="Six steps, each one a safeguard. Every step maps to a feature in the technical blueprint." />
         <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {STEPS.map((s) => (
-            <li key={s.n} className="flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
+            <li key={s.n} className="flex flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card">
               <div className="grid h-40 place-items-center border-b border-line bg-paper">{s.visual}</div>
               <div className="p-5">
                 <div className="flex items-center gap-2 text-caption">
@@ -149,14 +149,14 @@ export function HowItWorks() {
 /* ------------------------------------------------------------------ roadmap */
 export function Roadmap() {
   return (
-    <section id="roadmap" aria-labelledby="roadmap-title" className="border-t border-line bg-white py-20 sm:py-24">
+    <section id="roadmap" aria-labelledby="roadmap-title" className="border-t border-line bg-surface py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeading id="roadmap-title" overline="Roadmap" title="Built in the open, shipped in stages." desc="Feature numbers match the project's living feature list." />
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {ROADMAP.map((c, i) => (
-            <div key={c.phase} className={cn("rounded-card border bg-white p-6", i === 0 ? "border-teal-200 shadow-card" : "border-line")}>
+            <div key={c.phase} className={cn("rounded-card border bg-surface p-6", i === 0 ? "border-teal-200 shadow-card" : "border-line")}>
               <div className="flex items-center gap-2">
-                <span className={cn("rounded-full px-2 py-0.5 text-caption font-semibold", i === 0 ? "bg-teal-700 text-white" : "bg-surface-2 text-muted")}>{c.phase}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-caption font-semibold", i === 0 ? "bg-primary text-white" : "bg-surface-2 text-muted")}>{c.phase}</span>
                 <h3 className="text-section text-ink">{c.title}</h3>
               </div>
               <ul className="mt-4 space-y-2">
@@ -194,7 +194,7 @@ export function Cta() {
   return (
     <section className="pb-20 sm:pb-24">
       <div className="mx-auto max-w-6xl px-5">
-        <div className="grid items-center gap-8 overflow-hidden rounded-card border border-line bg-white p-8 shadow-card sm:p-10 md:grid-cols-[1.4fr_1fr]">
+        <div className="grid items-center gap-8 overflow-hidden rounded-card border border-line bg-surface p-8 shadow-card sm:p-10 md:grid-cols-[1.4fr_1fr]">
           <div>
             <h2 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">Bring a specialist-grade first read to every clinic.</h2>
             <p className="mt-3 max-w-lg text-[16px] text-muted">Try the full flow, from capture to referral letter, on demo images. Everything runs in the browser.</p>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, IBM_Plex_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { site } from "@/config/site";
 import "./globals.css";
 
@@ -25,7 +26,11 @@ export const viewport: Viewport = { themeColor: "#f6f8fa" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable} ${deva.variable}`}>
+    <html lang="en" className={`${inter.variable} ${plexMono.variable} ${deva.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved light/dark theme before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
       </body>

@@ -31,7 +31,7 @@ export function Features() {
 
 function Feature({ className, tag, icon: Icon, title, desc, children }: { className?: string; tag: string; icon: LucideIcon; title: string; desc: string; children: React.ReactNode }) {
   return (
-    <article className={cn("flex flex-col rounded-card border border-line bg-white p-5 shadow-card", className)}>
+    <article className={cn("flex flex-col rounded-card border border-line bg-surface p-5 shadow-card", className)}>
       <div className="flex items-center gap-2">
         <span className="grid size-8 place-items-center rounded-lg bg-teal-50 text-teal-700" aria-hidden><Icon className="size-4" /></span>
         <span className="font-mono text-caption text-subtle">{tag}</span>
@@ -166,7 +166,7 @@ export function Safety() {
   const px = X(Math.min(0.9, deferred)), py = Y(acc);
 
   return (
-    <section id="safety" aria-labelledby="safety-title" className="border-y border-line bg-white py-20 sm:py-24">
+    <section id="safety" aria-labelledby="safety-title" className="border-y border-line bg-surface py-20 sm:py-24">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1fr_1.05fr] lg:items-center">
         <div>
           <SectionHeading id="safety-title" overline="Safety by design" title={<>Built to say &ldquo;I don&apos;t know.&rdquo;</>} desc="A screening tool that is confidently wrong is worse than no tool. RetinaProof trades a little coverage for a lot of trust." />
@@ -181,7 +181,7 @@ export function Safety() {
           </ul>
         </div>
 
-        <figure className="rounded-card border border-line bg-white p-5 shadow-lift sm:p-6">
+        <figure className="rounded-card border border-line bg-surface p-5 shadow-lift sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <figcaption className="text-section text-ink">Accuracy vs. coverage</figcaption>

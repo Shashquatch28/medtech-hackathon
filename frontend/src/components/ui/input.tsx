@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-body text-ink shadow-xs transition-colors placeholder:text-subtle hover:border-subtle/50 focus:border-teal-600 focus:outline-2 focus:outline-teal-600 focus:-outline-offset-1 disabled:bg-surface-2 disabled:text-subtle";
+  "h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-body text-ink shadow-xs transition-colors placeholder:text-subtle hover:border-subtle/50 focus:border-teal-600 focus:outline-2 focus:outline-teal-600 focus:-outline-offset-1 disabled:bg-surface-2 disabled:text-subtle";
 
 export function Input({ className, ...p }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(inputClass, className)} {...p} />;

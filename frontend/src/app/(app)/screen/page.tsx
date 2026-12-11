@@ -138,7 +138,7 @@ function NewScreening() {
                   onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) accept(f); }}
                   className={cn("grid place-items-center rounded-xl border-2 border-dashed border-line-strong bg-paper px-6 py-10 text-center transition-colors duration-150", drag && "border-teal-600 bg-teal-50")}
                 >
-                  <span className="grid size-12 place-items-center rounded-xl bg-white text-teal-700 shadow-sm ring-1 ring-line" aria-hidden><Cpu className="size-6" /></span>
+                  <span className="grid size-12 place-items-center rounded-xl bg-surface text-teal-700 shadow-sm ring-1 ring-line" aria-hidden><Cpu className="size-6" /></span>
                   <p className="mt-3 text-section text-ink">Drop the ESP32 IR camera capture here</p>
                   <p className="text-caption text-subtle">The quality check runs as soon as the image loads</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -165,7 +165,7 @@ function NewScreening() {
                     const on = file?.name === s.file;
                     return (
                       <button key={s.file} type="button" onClick={() => pickSample(s.file)} aria-pressed={on}
-                        className={cn("group overflow-hidden rounded-xl border bg-white text-left transition-[border-color,box-shadow] duration-150 hover:border-teal-600 hover:shadow-lift active:shadow-none", on ? "border-teal-700 ring-2 ring-teal-700/20" : "border-line")}>
+                        className={cn("group overflow-hidden rounded-xl border bg-surface text-left transition-[border-color,box-shadow] duration-150 hover:border-teal-600 hover:shadow-lift active:shadow-none", on ? "border-teal-700 ring-2 ring-teal-700/20" : "border-line")}>
                         <span className="relative block aspect-[3/2] w-full bg-viewer"><FundusImage src={`/samples/${s.file}`} sizes="(max-width: 640px) 45vw, 160px" className="object-cover" /></span>
                         <span className="block px-2.5 py-2"><span className="block text-label font-semibold text-ink">{s.label}</span><span className="block text-caption text-subtle">{s.hint}</span></span>
                       </button>
@@ -195,7 +195,7 @@ function NewScreening() {
       </div>
 
       {/* ---------------- Submit bar: the single primary action ---------------- */}
-      <div className={cn("z-20 mt-5 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay", coach ? "relative" : "sticky bottom-16 lg:bottom-4")}>
+      <div className={cn("z-20 mt-5 rounded-xl border border-line bg-surface px-4 py-3 shadow-overlay", coach ? "relative" : "sticky bottom-16 lg:bottom-4")}>
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-caption text-muted" aria-live="polite">
             {!gradable ? (
@@ -221,13 +221,13 @@ function NewScreening() {
 function QualityPanel({ qs, onRetake }: { qs: QState; onRetake: () => void }) {
   if (qs.status === "idle")
     return (
-      <p className="flex items-start gap-2.5 rounded-xl border border-line bg-white p-3.5 text-caption text-muted">
+      <p className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3.5 text-caption text-muted">
         <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden /> The quality gate checks focus, illumination and field of view. Ungradable images are blocked from scoring.
       </p>
     );
   if (qs.status === "checking")
     return (
-      <div className="rounded-xl border border-line bg-white p-4" aria-busy="true">
+      <div className="rounded-xl border border-line bg-surface p-4" aria-busy="true">
         <LoadingLabel>Checking image quality</LoadingLabel>
         <div className="flex items-center justify-between"><span className="text-label font-semibold text-ink">Checking image quality…</span><Skeleton className="h-3 w-16" /></div>
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -244,7 +244,7 @@ function QualityPanel({ qs, onRetake }: { qs: QState; onRetake: () => void }) {
       <div className="animate-fade-in rounded-xl border border-sev-0/40 bg-sev-0-bg p-4 text-sev-0-fg">
         <div className="flex items-center gap-2 text-label font-semibold"><CheckCircle2 className="size-5" aria-hidden /> Gradable · quality score {pct(q.quality_score)}</div>
         <ul className="mt-2.5 flex flex-wrap gap-2">
-          {CHECKS.map((c) => <li key={c.k} className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-0.5 text-caption font-medium"><CheckCircle2 className="size-3.5" aria-hidden /> {c.label} OK</li>)}
+          {CHECKS.map((c) => <li key={c.k} className="inline-flex items-center gap-1.5 rounded-full bg-surface/75 px-2.5 py-0.5 text-caption font-medium"><CheckCircle2 className="size-3.5" aria-hidden /> {c.label} OK</li>)}
         </ul>
       </div>
     );
@@ -261,13 +261,13 @@ function QualityPanel({ qs, onRetake }: { qs: QState; onRetake: () => void }) {
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
         {CHECKS.map((c) => {
           const bad = failed(c);
-          return <li key={c.k} className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-medium", bad ? "bg-white text-sev-4-fg" : "bg-white/50 text-muted")}>{bad ? <XCircle className="size-3.5" aria-hidden /> : <CheckCircle2 className="size-3.5" aria-hidden />} {c.label} {bad ? "failed" : "OK"}</li>;
+          return <li key={c.k} className={cn("flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-caption font-medium", bad ? "bg-surface text-sev-4-fg" : "bg-surface/50 text-muted")}>{bad ? <XCircle className="size-3.5" aria-hidden /> : <CheckCircle2 className="size-3.5" aria-hidden />} {c.label} {bad ? "failed" : "OK"}</li>;
         })}
       </ul>
       <ul className="mt-2 space-y-2">
         {q.issues.map((i) => {
           const t = issueText(i);
-          return <li key={i} className="rounded-lg bg-white/80 px-3 py-2 text-caption"><b className="text-label">{t.title}.</b> {t.fix}</li>;
+          return <li key={i} className="rounded-lg bg-surface/80 px-3 py-2 text-caption"><b className="text-label">{t.title}.</b> {t.fix}</li>;
         })}
       </ul>
       <p className="mt-2 text-caption">ESP32 IR camera: check the IR illumination is on and the lens is focused before retaking. Still failing after 2 retakes? Refer the patient for a specialist exam.</p>

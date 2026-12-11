@@ -6,7 +6,7 @@ const badgeVariants = cva("inline-flex items-center gap-1 whitespace-nowrap roun
   variants: {
     tone: {
       neutral: "bg-surface-2 text-muted",
-      outline: "border border-line-strong bg-white text-muted",
+      outline: "border border-line-strong bg-surface text-muted",
       teal: "bg-teal-50 text-teal-800",
       s0: "bg-sev-0-bg text-sev-0-fg",
       s1: "bg-sev-1-bg text-sev-1-fg",

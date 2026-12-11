@@ -155,7 +155,7 @@ function ReviewDetail({ rec, onSaved }: { rec: ScreeningRecord; onSaved: () => v
               const on = sev === g;
               return (
                 <button key={g} type="button" role="radio" aria-checked={on} onClick={() => setSev(g)}
-                  className={cn("flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150", on ? "border-ink bg-white shadow-sm ring-1 ring-ink" : "border-line-strong bg-white hover:bg-surface-2 active:bg-surface-3")}>
+                  className={cn("flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150", on ? "border-ink bg-surface shadow-sm ring-1 ring-ink" : "border-line-strong bg-surface hover:bg-surface-2 active:bg-surface-3")}>
                   <span className="size-2.5 shrink-0 rounded-full" style={{ background: SEVERITY[g].color }} aria-hidden />
                   <span className="min-w-0">
                     <span className="block text-label font-semibold text-ink">{g}</span>
@@ -175,7 +175,7 @@ function ReviewDetail({ rec, onSaved }: { rec: ScreeningRecord; onSaved: () => v
 
         <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
           <span className="mr-auto text-caption text-subtle">{sev === null ? "Pick a grade to continue." : <>Saving replaces the AI grade with <b className="text-ink">ICDR {sev} · {SEVERITY[sev].label}</b>.</>}</span>
-          <Button onClick={save} disabled={sev === null}><CheckCircle2 /> Save grade <Kbd className="ml-1 hidden border-white/30 bg-white/15 text-white shadow-none sm:inline-grid">⌘↵</Kbd></Button>
+          <Button onClick={save} disabled={sev === null}><CheckCircle2 /> Save grade <Kbd className="ml-1 hidden border-surface/30 bg-surface/15 text-white shadow-none sm:inline-grid">⌘↵</Kbd></Button>
         </div>
       </CardContent>
     </Card>

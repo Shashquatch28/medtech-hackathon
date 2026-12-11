@@ -41,7 +41,7 @@ export function Toaster() {
       {list.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full max-w-sm animate-fade-in items-start gap-3 rounded-xl border border-line bg-white px-4 py-3 shadow-overlay"
+            className="pointer-events-auto flex w-full max-w-sm animate-fade-in items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-overlay"
           >
             {t.tone === "success" ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-teal-700" /> : <Info className="mt-0.5 size-5 shrink-0 text-info" />}
             <div className="min-w-0 flex-1">

@@ -115,10 +115,10 @@ function CommandBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
                     {c.thumb ? (
                       <span aria-hidden className="relative size-8 shrink-0 overflow-hidden rounded-lg bg-viewer">
                         <FundusImage src={c.thumb} sizes="32px" className="object-cover" />
-                        {c.tone && <span className="absolute bottom-0.5 right-0.5 size-2 rounded-full ring-2 ring-white" style={{ background: c.tone }} />}
+                        {c.tone && <span className="absolute bottom-0.5 right-0.5 size-2 rounded-full ring-2 ring-surface" style={{ background: c.tone }} />}
                       </span>
                     ) : (
-                      <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-lg border", on ? "border-teal-200 bg-white text-teal-700" : "border-line bg-surface-2 text-muted")}>
+                      <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-lg border", on ? "border-teal-200 bg-surface text-teal-700" : "border-line bg-surface-2 text-muted")}>
                         <Icon className="size-4" />
                       </span>
                     )}

@@ -17,11 +17,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-teal-700 text-white shadow-xs hover:bg-teal-800 active:bg-teal-900",
-        secondary: "border border-line-strong bg-white text-ink shadow-xs hover:border-subtle/40 hover:bg-surface-2 active:bg-surface-3",
+        primary: "bg-primary text-white shadow-xs hover:bg-primary-hover active:bg-primary-active",
+        secondary: "border border-line-strong bg-surface text-ink shadow-xs hover:border-subtle/40 hover:bg-surface-2 active:bg-surface-3",
         ghost: "text-muted hover:bg-surface-2 hover:text-ink active:bg-surface-3",
-        danger: "bg-sev-4 text-white shadow-xs hover:bg-danger active:bg-sev-4-fg",
-        defer: "bg-defer text-white shadow-xs hover:bg-defer-fg active:bg-ink",
+        danger: "bg-sev-4 text-white shadow-xs hover:bg-danger-solid active:bg-danger-active",
+        defer: "bg-defer text-white shadow-xs hover:bg-defer-hover active:bg-defer-active",
       },
       size: {
         sm: "h-8 px-3 text-caption font-medium",

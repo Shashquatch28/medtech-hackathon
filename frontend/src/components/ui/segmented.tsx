@@ -35,7 +35,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
             className={cn(
               "flex-1 whitespace-nowrap rounded-md font-medium transition-[background-color,color,box-shadow] duration-150",
               size === "sm" ? "h-7 px-2.5 text-caption" : "h-8 px-3 text-label",
-              on ? "bg-white text-ink shadow-sm" : "text-muted hover:text-ink",
+              on ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink",
             )}
           >
             {o.label}

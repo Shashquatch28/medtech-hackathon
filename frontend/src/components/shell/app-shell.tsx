@@ -7,6 +7,7 @@ import { ArrowUpRight, ChevronRight, Search } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { Kbd } from "@/components/ui/kbd";
 import { Toaster } from "@/components/ui/toast";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { ApiStatusPill } from "@/components/shell/api-status";
 import { APP_NAV } from "@/config/nav";
 import { site } from "@/config/site";
@@ -50,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:pl-[232px] print:pl-0">
-      <a href="#main" className="sr-only z-[80] rounded-lg bg-white px-3 py-2 text-label shadow-overlay focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+      <a href="#main" className="sr-only z-[80] rounded-lg bg-surface px-3 py-2 text-label shadow-overlay focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
       <Sidebar path={path} pending={pending} onSearch={openCmd} />
       <div className="flex min-h-dvh flex-col">
         <Topbar path={path} onSearch={openCmd} />
@@ -70,13 +71,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /* ------------------------------------------------------------------ sidebar */
 function Sidebar({ path, pending, onSearch }: { path: string; pending: number; onSearch: () => void }) {
   return (
-    <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-white lg:flex" aria-label="Sidebar">
+    <aside className="no-print fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line bg-surface lg:flex" aria-label="Sidebar">
       <div className="flex h-14 items-center px-4">
         <Link href="/" aria-label="RetinaProof dashboard" className="rounded-lg"><Logo /></Link>
       </div>
 
       <div className="px-3">
-        <button onClick={onSearch} className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-left text-label text-subtle transition-colors hover:border-line-strong hover:bg-white">
+        <button onClick={onSearch} className="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-left text-label text-subtle transition-colors hover:border-line-strong hover:bg-surface">
           <Search className="size-4" aria-hidden />
           <span className="flex-1">Search</span>
           <Kbd>⌘K</Kbd>
@@ -100,7 +101,7 @@ function Sidebar({ path, pending, onSearch }: { path: string; pending: number; o
                     on ? "bg-teal-50 font-semibold text-teal-800" : "text-muted hover:bg-surface-2 hover:text-ink active:bg-surface-3",
                   )}
                 >
-                  <span aria-hidden className={cn("absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-teal-700 transition-opacity", on ? "opacity-100" : "opacity-0")} />
+                  <span aria-hidden className={cn("absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-primary transition-opacity", on ? "opacity-100" : "opacity-0")} />
                   <Icon className={cn("size-[18px]", on ? "text-teal-700" : "text-subtle group-hover:text-ink")} aria-hidden />
                   <span className="flex-1">{n.label}</span>
                   {showBadge && (
@@ -161,18 +162,19 @@ function Crumbs({ path }: { path: string }) {
 
 function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="rounded-lg lg:hidden" aria-label="Dashboard"><LogoMark className="size-7" /></Link>
         <Crumbs path={path} />
         <div className="ml-auto flex items-center gap-2">
-          <button onClick={onSearch} className="hidden h-8 w-60 items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-label text-subtle transition-colors hover:border-line-strong hover:bg-white md:flex lg:hidden xl:flex">
+          <button onClick={onSearch} className="hidden h-8 w-60 items-center gap-2 rounded-lg border border-line bg-paper px-2.5 text-label text-subtle transition-colors hover:border-line-strong hover:bg-surface md:flex lg:hidden xl:flex">
             <Search className="size-4" aria-hidden /> <span className="flex-1 text-left">Search screenings…</span>
             <Kbd>⌘K</Kbd>
           </button>
           <button onClick={onSearch} className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden" aria-label="Search">
             <Search className="size-4" />
           </button>
+          <ThemeToggle />
           <ApiStatusPill compact className="sm:hidden" />
           <ApiStatusPill className="hidden sm:inline-flex" />
         </div>
@@ -184,7 +186,7 @@ function Topbar({ path, onSearch }: { path: string; onSearch: () => void }) {
 /* ------------------------------------------------------------------ mobile */
 function MobileTabBar({ path, pending }: { path: string; pending: number }) {
   return (
-    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Main" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="mx-auto flex max-w-md">
         {APP_NAV.map((n) => {
           const on = n.match(path);
@@ -195,7 +197,7 @@ function MobileTabBar({ path, pending }: { path: string; pending: number }) {
               <Link href={n.href} aria-current={on ? "page" : undefined}
                 aria-label={badge ? `${n.label}, ${pending} awaiting review` : undefined}
                 className={cn("relative flex h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium transition-colors", on ? "text-teal-800" : "text-subtle hover:text-ink")}>
-                <span aria-hidden className={cn("absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-teal-700 transition-opacity", on ? "opacity-100" : "opacity-0")} />
+                <span aria-hidden className={cn("absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-primary transition-opacity", on ? "opacity-100" : "opacity-0")} />
                 <Icon className="size-5" aria-hidden />
                 {n.short}
                 {badge && <span aria-hidden className="absolute left-[calc(50%+6px)] top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-defer px-1 text-[10px] font-semibold text-white">{pending}</span>}

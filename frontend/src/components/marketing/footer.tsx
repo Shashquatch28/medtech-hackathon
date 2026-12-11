@@ -10,7 +10,7 @@ const COLS: { title: string; links: { label: string; href: string; external?: bo
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-surface">
       <div className="mx-auto max-w-6xl px-5 pb-8 pt-12">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>

@@ -112,7 +112,7 @@ function DeferAlert({ hydrated, pending }: { hydrated: boolean; pending: number 
   if (!hydrated) return <Skeleton className={cn(slot, "rounded-xl")} />;
   if (pending === 0)
     return (
-      <div className={cn(slot, "flex items-center gap-4 rounded-xl border border-line bg-white p-4")}>
+      <div className={cn(slot, "flex items-center gap-4 rounded-xl border border-line bg-surface p-4")}>
         <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-sev-0-bg text-sev-0-fg" aria-hidden><ShieldCheck className="size-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-section text-ink">No deferred cases, all clear</span>

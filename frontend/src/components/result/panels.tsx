@@ -36,7 +36,7 @@ export function Meter({ label, value, warn }: { label: string; value: number; wa
         <b className={cn("text-label font-semibold text-ink", warn && "text-defer-fg")}>{pct(value)}</b>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" role="meter" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
-        <div className={cn("h-full rounded-full", warn ? "bg-defer" : "bg-teal-700")} style={{ width: pct(value) }} />
+        <div className={cn("h-full rounded-full", warn ? "bg-defer" : "bg-primary")} style={{ width: pct(value) }} />
       </div>
     </div>
   );
@@ -95,7 +95,7 @@ export function LesionList({ lesions }: { lesions: AnalyzeResponse["explanations
         const m = lesionMeta(l.type);
         return (
           <li key={`${l.type}-${i}`} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-            <span className="size-3 shrink-0 rounded-full ring-2 ring-white" style={{ background: m.color, boxShadow: `0 0 0 1px ${m.color}` }} aria-hidden />
+            <span className="size-3 shrink-0 rounded-full ring-2 ring-surface" style={{ background: m.color, boxShadow: `0 0 0 1px ${m.color}` }} aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="text-label font-semibold text-ink">{m.label}</div>
               <div className="text-caption text-subtle">{m.plain}</div>

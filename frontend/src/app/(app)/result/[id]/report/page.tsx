@@ -65,7 +65,7 @@ export default function ReportPage() {
       </div>
 
       {lang !== "en" && (
-        <p className="no-print flex items-start gap-2 rounded-lg border border-line bg-white px-3 py-2 text-caption text-muted">
+        <p className="no-print flex items-start gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-caption text-muted">
           <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden /> Hindi and Marathi texts are drafts. Have a native speaker and a clinician check them before patient use.
         </p>
       )}
@@ -163,7 +163,7 @@ function Doc({ icon, title, desc, text, lang, large, largePrintOption }: { icon:
             <SkeletonText lines={large ? 4 : 7} />
           </div>
         ) : (
-          <div lang={lang} className={cn("whitespace-pre-wrap rounded-lg bg-paper p-4 leading-relaxed text-ink print:bg-white print:p-0", bigPrint ? "text-[24px] font-medium leading-[1.7] print:text-[18pt]" : large ? "text-[16px] print:text-[12pt]" : "text-[13.5px] print:text-[10.5pt]")}>{text}</div>
+          <div lang={lang} className={cn("whitespace-pre-wrap rounded-lg bg-paper p-4 leading-relaxed text-ink print:bg-surface print:p-0", bigPrint ? "text-[24px] font-medium leading-[1.7] print:text-[18pt]" : large ? "text-[16px] print:text-[12pt]" : "text-[13.5px] print:text-[10.5pt]")}>{text}</div>
         )}
       </CardContent>
     </Card>

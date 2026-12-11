@@ -41,9 +41,9 @@ const endCall = (id: string, beacon = false) => {
 
 export function DrRajAvatar({ size = "md" }: { size?: "md" | "lg" }) {
   return (
-    <span className={cn("relative grid shrink-0 place-items-center rounded-full bg-teal-700 text-white", size === "lg" ? "size-16" : "size-11")} aria-hidden>
+    <span className={cn("relative grid shrink-0 place-items-center rounded-full bg-primary text-white", size === "lg" ? "size-16" : "size-11")} aria-hidden>
       <Stethoscope className={size === "lg" ? "size-8" : "size-5"} />
-      <span className="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-ink px-1.5 text-[10px] font-bold leading-4">AI</span>
+      <span className="absolute -bottom-1 -right-1 rounded-full border-2 border-surface bg-on-fill px-1.5 text-[10px] font-bold leading-4">AI</span>
     </span>
   );
 }

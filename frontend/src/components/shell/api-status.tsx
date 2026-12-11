@@ -13,7 +13,7 @@ export function ApiStatusPill({ compact = false, className }: { compact?: boolea
         tabIndex={0}
         className={cn(
           "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-caption font-medium",
-          mock ? "border border-dashed border-line-strong bg-white text-muted" : "border border-teal-200 bg-teal-50 text-teal-800",
+          mock ? "border border-dashed border-line-strong bg-surface text-muted" : "border border-teal-200 bg-teal-50 text-teal-800",
           className,
         )}
       >

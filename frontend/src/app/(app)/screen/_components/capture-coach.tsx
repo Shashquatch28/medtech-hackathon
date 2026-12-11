@@ -201,7 +201,7 @@ export default function CaptureCoach({ onCapture, onCancel }: { onCapture: (f: F
 
         {state === "live" && (
           <div className="absolute inset-x-3 top-3 flex justify-center">
-            <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-label font-semibold shadow-sm", ready ? "text-sev-0-fg" : "text-ink")}>
+            <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-label font-semibold shadow-sm", ready ? "text-sev-0-fg" : "text-ink")}>
               <hint.icon className="size-4" aria-hidden /> {hint.text}
             </span>
           </div>
@@ -210,7 +210,7 @@ export default function CaptureCoach({ onCapture, onCancel }: { onCapture: (f: F
         {state === "idle" && source === "esp32" && <div className="absolute inset-0 grid place-items-center px-8 text-center text-label text-viewer-text/80">Enter the ESP32-CAM stream URL and connect. Keep this device on the camera&apos;s Wi-Fi.</div>}
         {state === "error" && error && (
           <div role="alert" className="absolute inset-0 grid place-items-center p-6">
-            <p className="max-w-xs rounded-xl bg-white p-4 text-center text-body text-ink shadow-overlay"><XCircle className="mx-auto mb-2 size-6 text-sev-4" aria-hidden />{error}</p>
+            <p className="max-w-xs rounded-xl bg-surface p-4 text-center text-body text-ink shadow-overlay"><XCircle className="mx-auto mb-2 size-6 text-sev-4" aria-hidden />{error}</p>
           </div>
         )}
         <span aria-live="polite" className="sr-only">{state === "live" ? hint.text : ""}</span>
@@ -244,13 +244,13 @@ function Meters({ live }: { live: Live | null }) {
       {rows.map((r) => {
         const bad = failed(r.k);
         return (
-          <div key={r.k} className="rounded-lg border border-line bg-white px-2.5 py-2">
+          <div key={r.k} className="rounded-lg border border-line bg-surface px-2.5 py-2">
             <div className={cn("flex items-center gap-1.5 text-caption font-medium", bad ? "text-sev-4-fg" : "text-muted")}>
               {live ? (bad ? <XCircle className="size-3.5" aria-hidden /> : <CheckCircle2 className="size-3.5 text-success" aria-hidden />) : <r.icon className="size-3.5" aria-hidden />}
               {r.label} <span className="sr-only">{live ? (bad ? "needs fixing" : "OK") : ""}</span>
             </div>
             <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3" aria-hidden>
-              <div className="h-full rounded-full bg-teal-700 transition-[width] duration-200" style={{ width: `${Math.round(r.v * 100)}%` }} />
+              <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(r.v * 100)}%` }} />
             </div>
           </div>
         );

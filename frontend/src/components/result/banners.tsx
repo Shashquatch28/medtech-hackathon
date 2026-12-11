@@ -26,7 +26,7 @@ export function DeferBanner({ r, reviewed }: { r: AnalyzeResponse; reviewed?: bo
         </div>
         <div className="no-print flex w-full flex-col gap-2 sm:w-auto">
           {reviewed ? (
-            <span className="inline-flex h-11 items-center gap-2 rounded-lg border border-defer-border/50 bg-white/70 px-4 text-label font-semibold"><ClipboardCheck className="size-4" aria-hidden /> Specialist reviewed</span>
+            <span className="inline-flex h-11 items-center gap-2 rounded-lg border border-defer-border/50 bg-surface/70 px-4 text-label font-semibold"><ClipboardCheck className="size-4" aria-hidden /> Specialist reviewed</span>
           ) : (
             <Button asChild variant="defer" size="lg">
               <Link href="/review">Open review queue <ArrowRight /></Link>
@@ -46,7 +46,7 @@ export function DecisionBanner({ r }: { r: AnalyzeResponse }) {
   const c = referable ? { rail: "var(--color-sev-4)", bg: "var(--color-sev-4-bg)", fg: "var(--color-sev-4-fg)" } : { rail: "var(--color-sev-0)", bg: "var(--color-sev-0-bg)", fg: "var(--color-sev-0-fg)" };
   const Icon = referable ? ShieldAlert : ShieldCheck;
   return (
-    <section aria-labelledby="decision-title" className="break-avoid relative flex flex-wrap items-center gap-4 overflow-hidden rounded-xl border border-line bg-white p-5 shadow-card">
+    <section aria-labelledby="decision-title" className="break-avoid relative flex flex-wrap items-center gap-4 overflow-hidden rounded-xl border border-line bg-surface p-5 shadow-card">
       <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ background: c.rail }} />
       <span className="grid size-10 shrink-0 place-items-center rounded-lg" style={{ background: c.bg, color: c.fg }} aria-hidden>
         <Icon className="size-5" />

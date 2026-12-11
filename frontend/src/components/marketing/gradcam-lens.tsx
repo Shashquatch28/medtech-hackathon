@@ -59,14 +59,14 @@ export function GradCamLens({ className }: { className?: string }) {
         <div className={cn("absolute inset-0", !full && "lens-heat")}>
           <Image src="/images/fundus/round/npdr-heatmap.webp" alt="" fill sizes="(max-width: 1024px) 80vw, 380px" className="object-cover mix-blend-screen" />
         </div>
-        {!full && <span aria-hidden className="lens-ring pointer-events-none absolute rounded-full ring-2 ring-white/90" />}
+        {!full && <span aria-hidden className="lens-ring pointer-events-none absolute rounded-full ring-2 ring-[#fff]/90" />}
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_40px_8px_rgb(0_0_0/0.4)]" />
       </div>
       <button
         type="button"
         onClick={() => setFull((f) => !f)}
         aria-pressed={full}
-        className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-caption font-medium text-ink shadow-sm transition-colors hover:bg-surface-2 active:bg-surface-3"
+        className="absolute bottom-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-caption font-medium text-ink shadow-sm transition-colors hover:bg-surface-2 active:bg-surface-3"
       >
         <Layers className="size-3.5 text-teal-700" aria-hidden /> {full ? "Lens view" : "Show full heatmap"}
       </button>

@@ -45,7 +45,7 @@ function SegmentedBar({ title, parts, total }: { title: string; parts: Part[]; t
             <Tooltip key={p.key} side="top" wrapperClassName="min-w-1" wrapperStyle={{ flexGrow: p.count, flexBasis: 0 }}
               content={<><b className="font-semibold">{p.name}</b> · {p.count} {p.count === 1 ? "screening" : "screenings"} ({Math.round(share * 100)}%)</>}>
               <span
-                className={cn("flex size-full items-center rounded-[4px] px-1.5 text-caption font-semibold", p.onDark ? "text-white" : "text-ink")}
+                className={cn("flex size-full items-center rounded-[4px] px-1.5 text-caption font-semibold", p.onDark ? "text-white" : "text-on-fill")}
                 style={{ background: p.color }}
               >
                 {/* A block too narrow for its mark prints none; the legend and tooltip carry it. */}

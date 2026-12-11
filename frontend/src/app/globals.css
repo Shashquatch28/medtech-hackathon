@@ -73,6 +73,17 @@
   --color-teal-900: #0d4743;
   --color-retina: #e4572e; /* logo only */
 
+  /* Fixed in both themes: solid fills that carry white (or ink) text */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-active: #0d4743;
+  --color-on-fill: #0b1f33;          /* dark text on light-coloured fills (charts, markers) */
+  --color-scrim: rgb(11 31 51 / 0.25);
+  --color-danger-solid: #b91c1c;
+  --color-danger-active: #7f1d1d;
+  --color-defer-hover: #92400e;
+  --color-defer-active: #78350f;
+
   /* ---------- Neutrals ---------- */
   --color-paper: #f6f8fa;
   --color-surface: #ffffff;
@@ -164,6 +175,60 @@
 @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
 @keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
 @keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+
+/* ==========================================================================
+   Dark theme: html.dark (toggle in the top bar; light is the default).
+   Same tokens, darker surfaces and lighter text; every pair checked >= 4.5:1.
+   Solid clinical fills (sev-0..4, defer, primary) are unchanged, so the
+   grade and risk colours mean the same thing in both themes.
+   ========================================================================== */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-ink: #e6edf3;
+  --color-ink-2: #c9d4de;
+  --color-paper: #0c131b;
+  --color-surface: #131c26;
+  --color-surface-2: #19232f;
+  --color-surface-3: #212d3a;
+  --color-line: #263241;
+  --color-line-strong: #34445a;
+  --color-muted: #b3c0cd;
+  --color-subtle: #93a3b5;
+  --color-faint: #5d6d80;
+
+  /* teal: light shades become dark tints, dark shades become light text */
+  --color-teal-50: #0f2a2a;
+  --color-teal-100: #123634;
+  --color-teal-200: #1d4f4b;
+  --color-teal-700: #5eead4;
+  --color-teal-800: #99f6e4;
+  --color-teal-900: #ccfbf1;
+
+  --color-sev-0-bg: #0f2e1c; --color-sev-0-fg: #86efac;
+  --color-sev-1-bg: #1f2a0e; --color-sev-1-fg: #bef264;
+  --color-sev-2-bg: #33240a; --color-sev-2-fg: #fcd34d;
+  --color-sev-3-bg: #36190b; --color-sev-3-fg: #fdba74;
+  --color-sev-4-bg: #3a1414; --color-sev-4-fg: #fca5a5;
+  --color-sev-ug-bg: #1e2733; --color-sev-ug-fg: #cbd5e1;
+  --color-sev-dme-bg: #261a3d; --color-sev-dme-fg: #c4b5fd;
+
+  --color-defer-bg: #33240a;
+  --color-defer-tint: #241a08;
+  --color-defer-fg: #fcd34d;
+
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+
+  --color-scrim: rgb(0 0 0 / 0.55);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  --shadow-overlay: 0 4px 8px rgb(0 0 0 / 0.3), 0 20px 48px -12px rgb(0 0 0 / 0.7);
+}
+.dark ::selection { background: rgb(45 212 191 / 0.3); }
 
 /* ==========================================================================
    Base
