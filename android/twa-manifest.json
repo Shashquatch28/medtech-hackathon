@@ -1,0 +1,60 @@
+{
+  "packageId": "com.retinaproof.app",
+  "host": "retinaproof.onrender.com",
+  "name": "RetinaProof",
+  "launcherName": "RetinaProof",
+  "display": "standalone",
+  "themeColor": "#FFFFFF",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#F6F8FA",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://retinaproof.onrender.com/icons/icon-512.png",
+  "maskableIconUrl": "https://retinaproof.onrender.com/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./signing/retinaproof.keystore",
+    "alias": "retinaproof"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "New screening",
+      "shortName": "New screenin",
+      "url": "https://retinaproof.onrender.com/screen",
+      "chosenIconUrl": "https://retinaproof.onrender.com/icons/icon-192.png"
+    },
+    {
+      "name": "Review queue",
+      "shortName": "Review queue",
+      "url": "https://retinaproof.onrender.com/review",
+      "chosenIconUrl": "https://retinaproof.onrender.com/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://retinaproof.onrender.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://retinaproof.onrender.com/",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

@@ -7,6 +7,7 @@ Environment:
   DR_DEVICE       cpu | xpu | cuda (default: best available)
   DR_MC_PASSES    MC-dropout passes (default 25)
   DR_CORS_ORIGINS comma-separated (default port 3000 on localhost and 127.0.0.1)
+  TAVUS_API_KEY, TAVUS_PAL_ID   enable "Talk to Dr Raj" (see api/explainer.py)
 """
 
 import logging
@@ -21,7 +22,7 @@ from dr.fusion import Fusion
 from dr.predictor import DemoPredictor, ModelPredictor
 from dr.tabular import load_risk_model
 
-from . import schemas
+from . import explainer, schemas
 from .report import build_report
 from .service import MAX_IMAGE_BYTES, Screenings, ServiceError, quality_of, read_image
 
@@ -64,6 +65,7 @@ def create_app(service: Screenings | None = None) -> FastAPI:
             "status": "ok",
             "mode": service.predictor.mode if service.predictor else "no_model",
             "biomarker_model": service.risk_model.name,
+            "explainer": explainer.configured(),
         }
 
     # Plain `def` endpoints run in a thread pool, so inference does not block the loop.
@@ -91,6 +93,20 @@ def create_app(service: Screenings | None = None) -> FastAPI:
     @app.get("/api/screenings/{screening_id}", response_model=schemas.ScreeningDetail)
     def screening(screening_id: str):
         return service.get(screening_id)
+
+    # "Talk to Dr Raj" (Tavus AI explainer). The Tavus key stays in this service.
+    @app.get("/api/explainer/status")
+    def explainer_status() -> dict:
+        return {"configured": explainer.configured()}
+
+    @app.post("/api/explainer/conversations", response_model=explainer.Conversation)
+    def explainer_start(request: explainer.ConversationRequest):
+        return explainer.start_conversation(request)
+
+    @app.post("/api/explainer/conversations/{conversation_id}/end")
+    def explainer_end(conversation_id: str) -> dict:
+        explainer.end_conversation(conversation_id)
+        return {"ended": True}
 
     return app
 
