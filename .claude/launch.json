@@ -1,0 +1,32 @@
+{
+  "version": "0.0.1",
+  "autoPort": false,
+  "configurations": [
+    {
+      "name": "api-demo",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:DR_DEMO_MODE='1'; Set-Location backend; .venv\\Scripts\\python.exe -m uvicorn api.main:app --port 8765"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "web-live",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:NEXT_PUBLIC_API_BASE='http://localhost:8765'; npm run dev --prefix frontend"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "web-mock",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "frontend"],
+      "port": 3000
+    }
+  ]
+}

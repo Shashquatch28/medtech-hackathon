@@ -37,6 +37,7 @@ export const issueText = (i: QualityIssue) => QUALITY_ISSUE[i] ?? { title: Strin
 export const DEFER_REASON: Record<string, string> = {
   low_model_confidence: "The model is not confident about this image.",
   high_uncertainty: "Repeated model passes disagree with each other.",
+  head_disagreement: "The referral call and the severity grade contradict each other.",
   out_of_distribution: "This image looks unlike the images the model was trained on.",
   ungradable_after_retake: "Image stayed ungradable after retakes.",
 };
@@ -48,6 +49,7 @@ export const LESION: Record<string, { label: string; plain: string; color: strin
   soft_exudate: { label: "Cotton-wool spots", plain: "patches where the retina is short of blood", color: "var(--color-lesion-se)" },
   neovascularization: { label: "New vessel growth", plain: "fragile new vessels, a sign of advanced disease", color: "var(--color-sev-4)" },
 };
+LESION.attention_region = { label: "Area the model focused on", plain: "lesion type not identified", color: "var(--color-ai)" };
 export const lesionMeta = (t: string) => LESION[t] ?? { label: t.replace(/_/g, " "), plain: "", color: "var(--color-ai)" };
 
 export const FACTOR: Record<string, { label: string; unit?: string; bool?: [string, string] }> = {

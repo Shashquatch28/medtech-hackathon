@@ -58,7 +58,8 @@ export function factsFromRecord(rec: ScreeningRecord): ExplainerFacts {
     recommendation: grade === null
       ? "A specialist will look at the eye photo and the clinic will contact the patient with the result."
       : REFERRAL[grade as keyof typeof REFERRAL].en,
-    lesions: grade === null ? [] : r.explanations.lesions.map((l) => { const m = lesionMeta(l.type); return m.plain ? `${m.label} (${m.plain})` : m.label; }),
+    // The live service marks where the model looked, which is not a sign of disease: leave it out.
+    lesions: grade === null ? [] : r.explanations.lesions.filter((l) => l.type !== "attention_region").map((l) => { const m = lesionMeta(l.type); return m.plain ? `${m.label} (${m.plain})` : m.label; }),
     riskBand: r.risk.band,
     riskScore: r.risk.fused_score,
     imageOnly: r.risk.biomarker_prob == null,

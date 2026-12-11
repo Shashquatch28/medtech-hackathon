@@ -13,6 +13,7 @@ import { BandBadge, DeferBadge, OutcomeLabel, SeverityBadge } from "@/components
 import { FundusThumb } from "@/components/clinical/heatmap-viewer";
 import { CaseMix } from "@/components/clinical/case-mix";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { api } from "@/lib/api";
 import { useScreenings, screeningStore } from "@/lib/store";
 import { isImageOnly, isPendingReview, isReferable, outcomeOf, statsOf } from "@/lib/selectors";
 import { fmtDateTime, pct } from "@/lib/clinical";
@@ -44,7 +45,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader eyebrow="Dashboard" title="Screenings" desc="Every screening on this device, newest first. Deferred cases wait for a specialist in the review queue.">
-        <Button variant="ghost" onClick={reset}><RotateCcw /> Reset demo</Button>
+        {api.mode === "mock" && <Button variant="ghost" onClick={reset}><RotateCcw /> Reset demo</Button>}
         <Button asChild><Link href="/screen"><ScanEye /> New screening</Link></Button>
       </PageHeader>
 
@@ -100,7 +101,7 @@ export default function Dashboard() {
           </ul>
         )}
       </Card>
-      <p className="mt-3 text-caption text-subtle">Mock API: patients, values and AI outputs are placeholder data.</p>
+      {api.mode === "mock" && <p className="mt-3 text-caption text-subtle">Mock API: patients, values and AI outputs are placeholder data.</p>}
     </>
   );
 }

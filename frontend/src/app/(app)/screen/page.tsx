@@ -159,7 +159,7 @@ function NewScreening() {
               )}
 
               <div className="mt-5">
-                <div className="mb-2 text-caption text-muted"><span className="font-semibold text-ink">Or try a sample</span> · public-domain NEI images, placeholder outputs</div>
+                <div className="mb-2 text-caption text-muted"><span className="font-semibold text-ink">Or try a sample</span> · public-domain NEI images{api.mode === "mock" && ", placeholder outputs"}</div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {SAMPLES.map((s) => {
                     const on = file?.name === s.file;
@@ -283,7 +283,7 @@ function AnalysingDialog({ step, preview }: { step: number; preview: string | nu
       <DialogContent className="max-w-2xl" onEscapeKeyDown={(e) => e.preventDefault()} onInteractOutside={(e) => e.preventDefault()}>
         <div className="border-b border-line px-5 py-4">
           <DialogTitle className="text-section text-ink">Analysing the image</DialogTitle>
-          <DialogDescription className="text-caption text-subtle">Placeholder model in mock mode. This takes a few seconds.</DialogDescription>
+          <DialogDescription className="text-caption text-subtle">{api.mode === "mock" && "Placeholder model in mock mode. "}This takes a few seconds.</DialogDescription>
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-[1fr_1.1fr]">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-viewer">

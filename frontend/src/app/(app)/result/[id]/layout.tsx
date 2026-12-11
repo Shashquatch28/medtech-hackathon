@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState, LoadingLabel, Skeleton } from "@/components/ui/feedback";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useScreening } from "@/lib/store";
+import { api } from "@/lib/api";
 import { fmtDateTime } from "@/lib/clinical";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +44,7 @@ export default function ResultLayout({ children }: { children: React.ReactNode }
         <div className="min-w-0">
           <h1 className="text-title text-ink">{rec.patient_ref}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-caption text-subtle">
-            <span className="font-mono">{rec.id}</span><span aria-hidden>·</span><span>{fmtDateTime(rec.created_at)}</span><span aria-hidden>·</span><span>Placeholder data</span>
+            <span className="font-mono">{rec.id}</span><span aria-hidden>·</span><span>{fmtDateTime(rec.created_at)}</span>{api.mode === "mock" && <><span aria-hidden>·</span><span>Placeholder data</span></>}
           </p>
         </div>
         <nav aria-label="Result sections" className="flex rounded-lg border border-line bg-surface-2 p-0.5">
@@ -58,6 +59,16 @@ export default function ResultLayout({ children }: { children: React.ReactNode }
           })}
         </nav>
       </div>
+      {rec.result.mode === "demo" && (
+        <p role="alert" className="mb-5 rounded-lg border-2 border-dashed border-ink bg-white p-3 font-bold">
+          Demo result. No trained model looked at this photo, so do not act on anything below.
+        </p>
+      )}
+      {rec.result.risk.biomarker_model === "placeholder" && (
+        <p className="mb-5 rounded-lg border border-dashed border-ink bg-white p-3 text-sm font-semibold">
+          The biomarker model is an untrained placeholder. Biomarker risk, factor and what-if numbers are illustrative only.
+        </p>
+      )}
       {children}
     </>
   );

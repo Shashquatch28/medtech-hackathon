@@ -120,7 +120,7 @@ export default function ReportPage() {
           <Doc icon={Mail} title="Referral letter" desc="For the receiving ophthalmologist" text={rep?.referral_letter} lang={lang} />
         </div>
       )}
-      <p className="text-center text-caption text-subtle">Screening aid, not a diagnosis. Placeholder data in mock mode.</p>
+      <p className="text-center text-caption text-subtle">Screening aid, not a diagnosis.{api.mode === "mock" && " Placeholder data in mock mode."}</p>
     </div>
   );
 }

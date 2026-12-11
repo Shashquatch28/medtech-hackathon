@@ -43,7 +43,7 @@ export default function ResultPage() {
               <CardContent><ShapList items={r.explanations.shap} biomarkers={rec.biomarkers} /></CardContent>
             </Card>
             <Card>
-              <PanelTitle icon={Microscope} title="Lesions found" desc="Named callouts from the heatmap peaks" />
+              <PanelTitle icon={Microscope} title={r.mode ? "Where the model looked" : "Lesions found"} desc={r.mode ? "Heatmap peaks. Lesion types are not identified." : "Named callouts from the heatmap peaks"} />
               <CardContent><LesionList lesions={r.explanations.lesions} /></CardContent>
             </Card>
           </div>
@@ -62,8 +62,8 @@ export default function ResultPage() {
               <div className="mt-4 grid grid-cols-2 gap-4">
                 <Meter label="Image model" value={r.risk.image_prob} />
                 {imageOnly ? (
-                  <div className="text-caption text-muted"><div className="flex justify-between"><span>Biomarker model</span><b className="text-ink">—</b></div><div className="mt-1">No biomarkers entered</div></div>
-                ) : <Meter label="Biomarker model" value={r.risk.biomarker_prob!} />}
+                  <div className="text-caption text-muted"><div className="flex justify-between"><span>Any DR (health data)</span><b className="text-ink">—</b></div><div className="mt-1">No biomarkers entered</div></div>
+                ) : <Meter label="Any DR (health data)" value={r.risk.biomarker_prob!} />}
               </div>
               {!defer && r.dr_grade.severity <= 1 && (r.risk.biomarker_prob ?? 0) >= 0.5 && (
                 <p className="mt-4 rounded-lg bg-sev-2-bg p-3 text-caption text-sev-2-fg"><b>{r.dr_grade.severity === 0 ? "No DR seen on the retina" : "Only mild DR on the retina"}, but systemic risk is raised.</b> Consider an earlier rescreen and tighter HbA1c / BP control.</p>

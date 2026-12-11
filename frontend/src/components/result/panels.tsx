@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowDown, Info, Lock, ListOrdered, CircleCheck } from "lucide-react";
+import { ArrowUp, ArrowDown, Info, Lock, ListOrdered } from "lucide-react";
 import { Card, CardContent, PanelTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SeverityBadge, SeverityScale } from "@/components/clinical/severity";
@@ -51,7 +51,8 @@ export function ShapList({ items, biomarkers }: { items: AnalyzeResponse["explan
         <span>No biomarkers were entered, so there are no factor explanations and the risk is image-only. Add HbA1c, BP or kidney values in the next screening to see them.</span>
       </div>
     );
-  const max = Math.max(...items.map((i) => i.contribution));
+  // The service sends signed values (negative lowers risk); direction carries the sign here.
+  const max = Math.max(...items.map((i) => Math.abs(i.contribution)), 0.01);
   return (
     <ol className="space-y-3">
       {items.map((s, i) => {
@@ -68,9 +69,9 @@ export function ShapList({ items, biomarkers }: { items: AnalyzeResponse["explan
               </div>
               <div className="mt-1.5 flex items-center gap-2 pl-7">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                  <div className="h-full rounded-full" style={{ width: `${(s.contribution / max) * 100}%`, background: up ? "var(--color-sev-4)" : "var(--color-sev-0)" }} />
+                  <div className="h-full rounded-full" style={{ width: `${(Math.abs(s.contribution) / max) * 100}%`, background: up ? "var(--color-sev-4)" : "var(--color-sev-0)" }} />
                 </div>
-                <span className="w-12 text-right text-caption text-subtle">{up ? "+" : "−"}{s.contribution.toFixed(2)}</span>
+                <span className="w-12 text-right text-caption text-subtle">{up ? "+" : "−"}{Math.abs(s.contribution).toFixed(2)}</span>
               </div>
             </div>
           </li>
@@ -83,23 +84,23 @@ export function ShapList({ items, biomarkers }: { items: AnalyzeResponse["explan
 export function LesionList({ lesions }: { lesions: AnalyzeResponse["explanations"]["lesions"] }) {
   if (!lesions.length)
     return (
-      <div className="flex items-start gap-2.5 rounded-lg bg-sev-0-bg p-3 text-caption text-sev-0-fg">
-        <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span>No lesions called out. The heatmap shows no strong focus.</span>
+      <div className="flex items-start gap-2.5 rounded-lg bg-surface-2 p-3 text-caption text-muted">
+        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span>Nothing called out. The heatmap shows no strong focus.</span>
       </div>
     );
   return (
     <ul className="divide-y divide-line">
-      {lesions.map((l) => {
+      {lesions.map((l, i) => {
         const m = lesionMeta(l.type);
         return (
-          <li key={l.type} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+          <li key={`${l.type}-${i}`} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
             <span className="size-3 shrink-0 rounded-full ring-2 ring-white" style={{ background: m.color, boxShadow: `0 0 0 1px ${m.color}` }} aria-hidden />
             <div className="min-w-0 flex-1">
               <div className="text-label font-semibold text-ink">{m.label}</div>
               <div className="text-caption text-subtle">{m.plain}</div>
             </div>
-            <span className="text-label font-semibold text-ink" aria-label={`${pct(l.confidence)} confidence`}>{pct(l.confidence)}</span>
+            {l.type !== "attention_region" && <span className="text-label font-semibold text-ink" aria-label={`${pct(l.confidence)} confidence`}>{pct(l.confidence)}</span>}
           </li>
         );
       })}

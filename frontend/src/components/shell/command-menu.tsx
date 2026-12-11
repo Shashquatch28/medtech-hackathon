@@ -7,6 +7,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { FundusImage } from "@/components/clinical/heatmap-viewer";
 import { toast } from "@/components/ui/toast";
 import { APP_NAV, SAMPLES } from "@/config/nav";
+import { api } from "@/lib/api";
 import { screeningStore, useScreenings } from "@/lib/store";
 import { OUTCOME, outcomeOf } from "@/lib/selectors";
 import { SEVERITY } from "@/lib/clinical";
@@ -45,7 +46,7 @@ function CommandBody({ onOpenChange }: { onOpenChange: (o: boolean) => void }) {
         thumb: s.image_url, tone: OUTCOME[o].color, keywords: `${s.id} ${OUTCOME[o].label}`, run: () => go(`/result/${s.id}`),
       };
     }),
-    { id: "act-reset", group: "Actions", label: "Reset demo data", icon: RotateCcw, hint: "Restore the seed screenings", run: () => { screeningStore.reset(); onOpenChange(false); toast.info("Demo data restored", "Seed screenings are back on the dashboard."); } },
+    ...(api.mode === "mock" ? [{ id: "act-reset", group: "Actions", label: "Reset demo data", icon: RotateCcw, hint: "Restore the seed screenings", run: () => { screeningStore.reset(); onOpenChange(false); toast.info("Demo data restored", "Seed screenings are back on the dashboard."); } }] : []),
   ], [all, go, onOpenChange]);
 
   const filtered = React.useMemo(() => {

@@ -29,7 +29,7 @@ Use the live FastAPI service instead of the mock:
 
 ```bash
 cp .env.example .env.local
-# NEXT_PUBLIC_API_BASE=http://localhost:8000
+# NEXT_PUBLIC_API_BASE=http://localhost:8765
 ```
 
 The backend needs CORS for the frontend origin (blueprint §7 "Serving"). The header pill shows **Mock API · placeholder data** or **Live API**.

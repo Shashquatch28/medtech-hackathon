@@ -6,18 +6,22 @@ import { useSyncExternalStore } from "react";
 import type { ScreeningRecord } from "./types";
 import { seedScreenings } from "@/mocks/seed";
 
-const KEY = "rp.screenings.v1";
+// Sample records belong to mock mode only. Live history is kept under its own key so
+// placeholder patients never sit beside real ones.
+const LIVE = Boolean(process.env.NEXT_PUBLIC_API_BASE);
+const KEY = LIVE ? "rp.screenings.live.v1" : "rp.screenings.v1";
+const initial: ScreeningRecord[] = LIVE ? [] : seedScreenings;
 let cache: ScreeningRecord[] | null = null;
 const listeners = new Set<() => void>();
 
 function load(): ScreeningRecord[] {
   if (cache) return cache;
-  if (typeof window === "undefined") return seedScreenings;
+  if (typeof window === "undefined") return initial;
   try {
     const raw = localStorage.getItem(KEY);
-    cache = raw ? (JSON.parse(raw) as ScreeningRecord[]) : seedScreenings;
+    cache = raw ? (JSON.parse(raw) as ScreeningRecord[]) : initial;
   } catch {
-    cache = seedScreenings;
+    cache = initial;
   }
   return cache;
 }
@@ -56,7 +60,7 @@ export const screeningStore = {
   },
 };
 
-const serverSnapshot = () => seedScreenings;
+const serverSnapshot = () => initial;
 
 export function useScreenings() {
   return useSyncExternalStore(screeningStore.subscribe, load, serverSnapshot);

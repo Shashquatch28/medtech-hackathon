@@ -28,22 +28,29 @@ export default function WhatIfPage() {
   const b = rec?.biomarkers ?? {};
   const baseline = useMemo<Mod>(() => Object.fromEntries(SLIDERS.map((s) => [s.key, (b[s.key] as number | undefined) ?? s.fallback])) as Mod, [rec?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [vals, setVals] = useState<Mod>(baseline);
-  // Last what-if answer, tagged with the slider values it was computed for.
-  const [answer, setAnswer] = useState<{ key: string; res: WhatIfResponse } | null>(null);
+  // Last what-if answer (or failure), tagged with the slider values it was computed for.
+  const [answer, setAnswer] = useState<{ key: string; res?: WhatIfResponse; error?: string } | null>(null);
+  // The live service only adjusts readings that were measured: there is no baseline otherwise.
+  const adjustable = (k: keyof Mod) => api.mode === "mock" || b[k] !== undefined;
 
   const changed = SLIDERS.filter((s) => vals[s.key] !== baseline[s.key]);
   const key = changed.map((s) => `${s.key}=${vals[s.key]}`).join("&");
   // Derived, not stored: back at baseline there is no what-if; while the next answer loads, the last one stays visible.
   const res = changed.length ? answer?.res ?? null : null;
   const loading = changed.length > 0 && answer?.key !== key;
+  const error = changed.length && answer?.key === key ? answer.error : undefined;
 
   useEffect(() => {
     if (!rec || !changed.length) return;
     let live = true;
     const t = setTimeout(async () => {
       const modified = Object.fromEntries(changed.map((s) => [s.key, vals[s.key]]));
-      const r = await api.whatIf({ screening_id: rec.id, modified });
-      if (live) setAnswer({ key, res: r });
+      try {
+        const r = await api.whatIf({ screening_id: rec.id, modified });
+        if (live) setAnswer({ key, res: r });
+      } catch (e) {
+        if (live) setAnswer({ key, error: e instanceof Error ? e.message : String(e) });
+      }
     }, 300); // debounce (blueprint §6)
     return () => { live = false; clearTimeout(t); };
   }, [key, rec?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -59,7 +66,7 @@ export default function WhatIfPage() {
     <div className="grid gap-5 xl:grid-cols-12 [&>*]:min-w-0">
       <Card className="xl:col-span-7">
         <PanelTitle icon={SlidersHorizontal} title="What if…" desc="Move a slider to see how the fused risk changes. Only factors the patient can change are adjustable.">
-          <Button variant="secondary" size="sm" onClick={() => setVals(Object.fromEntries(SLIDERS.map((s) => [s.key, s.target])) as Mod)}><Target /> Typical targets</Button>
+          <Button variant="secondary" size="sm" onClick={() => setVals(Object.fromEntries(SLIDERS.map((s) => [s.key, adjustable(s.key) ? s.target : baseline[s.key]])) as Mod)}><Target /> Typical targets</Button>
           <Button variant="ghost" size="sm" onClick={() => setVals(baseline)} disabled={!changed.length}><RotateCcw /> Reset</Button>
         </PanelTitle>
         <CardContent className="space-y-6">
@@ -74,14 +81,14 @@ export default function WhatIfPage() {
             return (
               <div key={s.key}>
                 <div className="mb-2 flex items-baseline justify-between gap-3">
-                  <div className="text-label font-semibold text-ink">{s.label} {!entered && <span className="ml-1 text-caption font-normal text-subtle">(not entered, starts at a typical value)</span>}</div>
+                  <div className="text-label font-semibold text-ink">{s.label} {!entered && <span className="ml-1 text-caption font-normal text-subtle">{adjustable(s.key) ? "(not entered, starts at a typical value)" : "(not entered, so it cannot be adjusted)"}</span>}</div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-[22px] font-semibold tracking-tight text-ink">{v}</span><span className="text-caption text-subtle">{s.unit}</span>
                     {d !== 0 && <span className={cn("inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-caption font-semibold", d < 0 ? "bg-sev-0-bg text-sev-0-fg" : "bg-sev-4-bg text-sev-4-fg")}>{d < 0 ? <ArrowDown className="size-3" aria-hidden /> : <ArrowUp className="size-3" aria-hidden />}{d > 0 ? "+" : ""}{d}</span>}
                   </div>
                 </div>
                 <div className="relative">
-                  <Slider value={[v]} min={s.min} max={s.max} step={s.step} onValueChange={([x]) => setVals((p) => ({ ...p, [s.key]: x }))} aria-label={s.label} />
+                  <Slider value={[v]} min={s.min} max={s.max} step={s.step} onValueChange={([x]) => setVals((p) => ({ ...p, [s.key]: x }))} aria-label={s.label} disabled={!adjustable(s.key)} />
                   <span aria-hidden className="pointer-events-none absolute -bottom-3.5 h-2.5 w-px bg-ink/40" style={{ left: `${((b0 - s.min) / (s.max - s.min)) * 100}%` }} />
                 </div>
                 <div className="mt-3 flex justify-between text-caption text-subtle"><span>{s.min}</span><span>Baseline {b0}</span><span>{s.max}</span></div>
@@ -102,6 +109,7 @@ export default function WhatIfPage() {
             <span aria-live="polite" className={cn("text-caption text-subtle transition-opacity duration-150", loading ? "opacity-100" : "opacity-0")}>{loading ? "Updating…" : ""}</span>
           </PanelTitle>
           <CardContent>
+            {error && <p role="alert" className="mb-3 rounded-lg bg-sev-4-bg p-3 text-body text-sev-4-fg">{error}</p>}
             <div className={cn("flex justify-center transition-opacity duration-150", loading && "opacity-60")}><RiskGauge score={score} band={band} baseline={changed.length ? base.fused_score : undefined} /></div>
             <div key={delta.toFixed(2)} aria-live="polite" className={cn("mx-auto mt-3 flex w-fit animate-fade-in items-center gap-2 rounded-full px-3.5 py-1 text-label font-semibold", delta < 0 ? "bg-sev-0-bg text-sev-0-fg" : delta > 0 ? "bg-sev-4-bg text-sev-4-fg" : "bg-surface-2 text-muted")}>
                 {delta < 0 ? <ArrowDown className="size-4" aria-hidden /> : delta > 0 ? <ArrowUp className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
@@ -116,7 +124,7 @@ export default function WhatIfPage() {
                 <b>Prevention nudge:</b> {changed.map((s) => `${s.label} ${baseline[s.key]} → ${vals[s.key]}`).join(", ")} would cut the predicted risk by <b>{Math.abs(Math.round(delta * 100))} points</b>.
               </p>
             )}
-            <p className="mt-3 text-caption text-subtle">The retina image part of the score stays fixed; only the biomarker model is re-run. Placeholder model in mock mode.</p>
+            <p className="mt-3 text-caption text-subtle">The retina image part of the score stays fixed; only the biomarker model is re-run.{api.mode === "mock" && " Placeholder model in mock mode."}</p>
           </CardContent>
         </Card>
       </div>

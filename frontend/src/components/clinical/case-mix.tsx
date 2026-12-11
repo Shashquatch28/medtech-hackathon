@@ -2,6 +2,7 @@ import { Hourglass, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/feedback";
 import { Tooltip } from "@/components/ui/tooltip";
+import { api } from "@/lib/api";
 import { BAND, SEVERITY } from "@/lib/clinical";
 import type { Stats } from "@/lib/selectors";
 import type { Band, Severity } from "@/lib/types";
@@ -77,7 +78,7 @@ export function CaseMix({ stats, loading }: { stats: Stats; loading: boolean }) 
     <Card className="mb-6 p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-section text-ink">Case mix</h2>
-        <p className="text-caption text-subtle">Specialist grade replaces the AI grade once reviewed · placeholder data</p>
+        <p className="text-caption text-subtle">Specialist grade replaces the AI grade once reviewed{api.mode === "mock" && " · placeholder data"}</p>
       </div>
       {loading ? (
         <div className="grid gap-6 md:grid-cols-2" aria-hidden>
