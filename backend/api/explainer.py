@@ -9,13 +9,21 @@ Environment:
   TAVUS_PAL_ID    the Dr Raj PAL / persona (legacy name TAVUS_PERSONA_ID)
   TAVUS_FACE_ID   optional face override (legacy TAVUS_REPLICA_ID)
   TAVUS_API_BASE  default https://tavusapi.com (tests point it elsewhere)
+  TAVUS_DAILY_LIMIT  calls allowed in any 24 hours, all visitors together (default 20)
+
+The service has no login, so the daily limit is what caps the Tavus bill on a public
+address: at most TAVUS_DAILY_LIMIT calls of 5 minutes each. The count is kept in memory
+and starts again when the service restarts.
 """
 
 import json
 import os
 import re
+import threading
+import time
 import urllib.error
 import urllib.request
+from collections import deque
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
@@ -158,8 +166,43 @@ def _require_config() -> None:
         raise ServiceError(503, "not_configured", "Dr Raj is not set up on this server yet (TAVUS_API_KEY and TAVUS_PAL_ID).")
 
 
-def start_conversation(req: ConversationRequest) -> Conversation:
+class DailyLimit:
+    """Counts calls over a rolling 24 hours."""
+
+    WINDOW = 24 * 60 * 60
+
+    def __init__(self):
+        self._starts: deque[float] = deque()
+        self._lock = threading.Lock()
+
+    def take(self) -> float:
+        """Reserve one call, or raise 429. Returns a ticket for `give_back`."""
+        now = time.monotonic()
+        with self._lock:
+            while self._starts and now - self._starts[0] >= self.WINDOW:
+                self._starts.popleft()
+            if len(self._starts) >= int(os.getenv("TAVUS_DAILY_LIMIT") or 20):
+                raise ServiceError(429, "daily_limit", "Dr Raj has reached today's call limit. Please try again tomorrow.")
+            self._starts.append(now)
+        return now
+
+    def give_back(self, ticket: float) -> None:
+        with self._lock:
+            if ticket in self._starts:
+                self._starts.remove(ticket)
+
+
+def start_conversation(req: ConversationRequest, limit: DailyLimit) -> Conversation:
     _require_config()
+    ticket = limit.take()
+    try:
+        return _create_conversation(req)
+    except ServiceError:
+        limit.give_back(ticket)  # a call that never started costs nothing
+        raise
+
+
+def _create_conversation(req: ConversationRequest) -> Conversation:
     e = _env()
     body = {
         "pal_id": e["pal"],

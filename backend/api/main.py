@@ -99,9 +99,11 @@ def create_app(service: Screenings | None = None) -> FastAPI:
     def explainer_status() -> dict:
         return {"configured": explainer.configured()}
 
+    call_limit = explainer.DailyLimit()
+
     @app.post("/api/explainer/conversations", response_model=explainer.Conversation)
     def explainer_start(request: explainer.ConversationRequest):
-        return explainer.start_conversation(request)
+        return explainer.start_conversation(request, call_limit)
 
     @app.post("/api/explainer/conversations/{conversation_id}/end")
     def explainer_end(conversation_id: str) -> dict:

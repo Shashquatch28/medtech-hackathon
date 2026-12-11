@@ -93,6 +93,30 @@ def test_end(client, tavus):
     assert client.post("/api/explainer/conversations/bad%20id/end").status_code == 400
 
 
+def test_daily_limit_stops_new_calls(client, tavus, monkeypatch):
+    monkeypatch.setenv("TAVUS_DAILY_LIMIT", "2")
+    start = lambda: client.post("/api/explainer/conversations", json={"facts": FACTS, "language": "en"})
+    assert [start().status_code for _ in range(2)] == [200, 200]
+    res = start()
+    assert res.status_code == 429 and res.json()["detail"]["error"] == "daily_limit"
+    assert len(tavus) == 2  # the refused call never reached Tavus
+    assert client.post("/api/explainer/conversations/c_123/end").status_code == 200
+
+
+def test_failed_start_does_not_use_up_the_limit(client, monkeypatch):
+    monkeypatch.setenv("TAVUS_API_KEY", "k")
+    monkeypatch.setenv("TAVUS_PAL_ID", "p")
+    monkeypatch.setenv("TAVUS_DAILY_LIMIT", "1")
+
+    def down(path, body=None):
+        raise explainer.ServiceError(502, "tavus_unreachable", "Could not reach Tavus.")
+
+    monkeypatch.setattr(explainer, "_post", down)
+    for _ in range(3):
+        res = client.post("/api/explainer/conversations", json={"facts": FACTS, "language": "en"})
+        assert res.status_code == 502
+
+
 def test_tavus_errors_are_friendly(client, monkeypatch):
     monkeypatch.setenv("TAVUS_API_KEY", "k")
     monkeypatch.setenv("TAVUS_PAL_ID", "p")
